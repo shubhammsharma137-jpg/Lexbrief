@@ -49,6 +49,7 @@ function joinLines(lines: string[]): string {
 export function authorName(raw: string): string {
   return raw
     .replace(/^PER\s*/i, '')
+    .replace(/^[A-H]\s+(?=[A-Z])/, '')
     .replace(/\s+/g, ' ')
     .trim()
     .toLowerCase()
@@ -60,7 +61,7 @@ export function authorName(raw: string): string {
  * Splits the cleaned lines of the judgment body into opinions and paragraphs.
  * `startAfter` marks where the judgments begin (after the headnote and counsel list).
  */
-export function splitOpinions(lines: string[], startAfter = /judgments? and order of the court were delivered|judgment of the court was delivered/i): ParsedOpinion[] {
+export function splitOpinions(lines: string[], startAfter = /judge?ments? and order of the court were delivered|judge?ments? (?:of the court )?(?:was|were) delivered/i): ParsedOpinion[] {
   let i = lines.findIndex((l) => startAfter.test(l))
   i = i < 0 ? 0 : i + 1
 
@@ -119,4 +120,68 @@ export function tidyOcr(text: string): string {
     .replace(/\bPart lTl\b|\bPart Ill\b/g, 'Part III')
     .replace(/~/g, 'e')
     .replace(/\s+·\s+/g, ' ')
+}
+
+// Older reports: "KANIA C. J.-This is a petition ..." with the opinion head inline.
+// The first token is capitalised; OCR can garble later ones ("KRISHNA lYE!~, J.").
+const INLINE_HEAD = /^[.\s]*([A-Z][A-Za-z0-9~'.!]*(?:\s[A-Za-z][A-Za-z0-9~'.!]*){0,3}?)\s*,?\s*(C\.\s*J|J)\s*[.,]\s*[-—–]+\s*(\S.*)$/
+
+/**
+ * Fallback for judgments printed without paragraph numbers (most reports before the 1990s).
+ * Opinions start at an inline "NAME J.-" head; a paragraph ends where a line closes a
+ * sentence and is clearly shorter than a full line. Paragraphs are numbered by LexBrief,
+ * and the importer tells the reviewer so.
+ */
+export function splitUnnumbered(lines: string[], startAfter = /judge?ments? (?:of the court )?(?:were|was) delivered|delivered the following judge?ment/i): ParsedOpinion[] {
+  // The marker often wraps: "The following Judgments were / delivered."
+  let i = lines.findIndex((l, k) => startAfter.test(`${l} ${lines[k + 1] ?? ''}`))
+  i = i < 0 ? 0 : startAfter.test(lines[i]) ? i + 1 : i + 2
+  const body = lines.slice(i)
+
+  const lengths = body.map((l) => l.length).sort((a, b) => a - b)
+  const full = lengths[Math.floor(lengths.length * 0.75)] ?? 60
+
+  const opinions: ParsedOpinion[] = []
+  let current: ParsedOpinion | null = null
+  let buf: string[] = []
+
+  const flush = () => {
+    if (current && buf.length) current.paragraphs.push({ number: current.paragraphs.length + 1, text: joinLines(buf) })
+    buf = []
+  }
+
+  for (let k = 0; k < body.length; k++) {
+    const line = body[k]
+    const head = INLINE_HEAD.exec(line) ?? CAPS_HEAD.exec(line)
+    if (head && !/^Per\b/i.test(head[1]) && head[1].replace(/[^A-Za-z]/g, '').length >= 3) {
+      flush()
+      current = { index: opinions.length + 1, heading: `${head[1].trim()} ${head[2].replace(/\s+/g, '')}.`, author: `${authorName(head[1])}, ${head[2].replace(/[\s.]+/g, '') === 'CJ' ? 'CJ' : 'J'}`, paragraphs: [] }
+      opinions.push(current)
+      buf = [head[3]]
+      continue
+    }
+    if (!current || FOOTNOTE_LINE.test(line)) continue
+    buf.push(line)
+    const next = body[k + 1]
+    if (/[.:;"'”)]$/.test(line) && line.length < full * 0.8 && next && /^["'“(]?[A-Z0-9]/.test(next)) flush()
+  }
+  flush()
+  return opinions.filter((o) => o.paragraphs.length > 0)
+}
+
+// Capitals-only head without a dash: "SAWANT, J. On behalf of ...", "BHAGWATI, J. (His Lordship's ...".
+const CAPS_HEAD = /^[.\s]*([A-Z][A-Z.' ]{2,40}?)\s*,\s*(C\.\s*J|J)\s*\.\s+([A-Z(].*)$/
+
+const FOOTNOTE_LINE = /^\(?\d{1,3}\)?\s+[A-Z][a-z]/
+
+/** Numbered parse first; unnumbered fallback when the judgment has no paragraph numbers. */
+export function parseJudgmentText(lines: string[]): { opinions: ParsedOpinion[]; numberedBy: 'court' | 'lexbrief' } {
+  const numbered = splitOpinions(lines)
+  const count = numbered.reduce((n, o) => n + o.paragraphs.length, 0)
+  if (count >= 5) return { opinions: numbered, numberedBy: 'court' }
+  const unnumbered = splitUnnumbered(lines)
+  if (unnumbered.length > 0) return { opinions: unnumbered, numberedBy: 'lexbrief' }
+  // No opinion heads found at all: keep the whole text as one part for the reviewer to split.
+  const single = splitUnnumbered(['The judgment was delivered', 'JUDGMENT J.- ' + (lines.find(() => true) ?? ''), ...lines.slice(1)])
+  return { opinions: single.map((o) => ({ ...o, heading: 'Judgment', author: 'Judgment (opinions not separated)' })), numberedBy: 'lexbrief' }
 }

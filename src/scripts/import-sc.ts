@@ -15,7 +15,7 @@ import { getPayload, type Payload } from 'payload'
 import { extractText, getDocumentProxy } from 'unpdf'
 
 import { parseMetadata } from '../lib/import/metadata'
-import { cleanLines, splitOpinions, tidyOcr, type ParsedOpinion } from '../lib/import/scr'
+import { cleanLines, parseJudgmentText, tidyOcr, type ParsedOpinion } from '../lib/import/scr'
 import { sensitiveSignals } from '../lib/import/sensitive'
 
 const BUCKET = 'https://indian-supreme-court-judgments.s3.amazonaws.com'
@@ -71,7 +71,7 @@ export async function importJudgment(payload: Payload, dataPath: string, slugOve
   const doc = await getDocumentProxy(new Uint8Array(pdf))
   const { text } = await extractText(doc, { mergePages: false })
   const raw = (text as string[]).map((t, i) => `<<<PAGE ${i + 1}>>>\n${t}`).join('\n')
-  const opinions = splitOpinions(cleanLines(raw))
+  const { opinions, numberedBy } = parseJudgmentText(cleanLines(raw))
   if (opinions.length === 0) throw new Error(`${dataPath}: no paragraphs found (scanned without text? needs OCR)`)
 
   const court = await upsertBySlug(payload, 'courts', 'supreme-court-of-india', { name: 'Supreme Court of India', shortName: 'SC' })
@@ -79,7 +79,8 @@ export async function importJudgment(payload: Payload, dataPath: string, slugOve
   for (const name of m.coram) bench.push(await upsertBySlug(payload, 'judges', slugify(name), { name, court }))
 
   const signals = sensitiveSignals(raw)
-  const notes = [...gapNotes(opinions), ...(signals.length ? [`Sensitive-case signals: ${signals.join(', ')}. Check names are masked before publishing.`] : [])]
+  const notes = [
+    ...(numberedBy === 'lexbrief' ? ['The report has no paragraph numbers. LexBrief numbered the paragraphs from line breaks: check the breaks before publishing.'] : gapNotes(opinions)), ...(signals.length ? [`Sensitive-case signals: ${signals.join(', ')}. Check names are masked before publishing.`] : [])]
   const citations = [
     ...(m.scrCitation ? [{ text: m.scrCitation, reporter: 'SCR' as const }] : []),
     ...(m.neutralCitation ? [{ text: m.neutralCitation, reporter: 'neutral' as const }] : []),
@@ -130,13 +131,19 @@ async function main() {
   if (args.length === 0) throw new Error('usage: npm run import:sc -- <data path>[:<slug>] ...')
 
   const payload = await getPayload({ config: await config })
+  let failed = 0
   for (const arg of args) {
     const [p, slug] = arg.split(':')
-    const r = await importJudgment(payload, p, slug)
+    const r = await importJudgment(payload, p, slug).catch((e: Error) => {
+      failed++
+      console.error(`${p}: FAILED ${e.message}`)
+      return null
+    })
+    if (!r) continue
     console.log(`${p}: ${r.title} -> /judgments/${r.slug} (hidden) · ${r.opinions} opinions · ${r.paragraphs} paragraphs`)
     for (const n of r.notes) console.log(`  note: ${n}`)
   }
-  process.exit(0)
+  process.exit(failed ? 1 : 0)
 }
 
 await main()

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { parseMetadata, titleCaseName } from '@/lib/import/metadata'
-import { cleanLines, splitOpinions, tidyOcr } from '@/lib/import/scr'
+import { cleanLines, parseJudgmentText, splitOpinions, tidyOcr } from '@/lib/import/scr'
 import { sensitiveSignals } from '@/lib/import/sensitive'
 
 // Real OCR lines from [2017] 10 S.C.R. 569 (AWS Open Data mirror of SC judgments).
@@ -73,5 +73,23 @@ describe('OCR tidy and sensitive-case signals', () => {
   it('flags sexual-offence and juvenile cases for masking review', () => {
     expect(sensitiveSignals('conviction under Section 376 IPC; the prosecutrix deposed')).toEqual(['Section 376 IPC', 'prosecutrix'])
     expect(sensitiveSignals('Right to privacy under Article 21')).toEqual([])
+  })
+})
+
+describe('reports without paragraph numbers', () => {
+  // Real OCR lines from A.K. Gopalan v. State of Madras, [1950] 1 S.C.R. 88.
+  const r = parseJudgmentText(cleanLines(readFileSync('tests/fixtures/gopalan-scr-excerpt.txt', 'utf8')))
+
+  it('falls back to LexBrief numbering', () => {
+    expect(r.numberedBy).toBe('lexbrief')
+  })
+
+  it('starts opinions at inline "NAME J.-" heads, including the Chief Justice', () => {
+    expect(r.opinions.map((o) => o.author)).toEqual(['Kania, CJ', 'Patanjali S11stri, J'])
+    expect(r.opinions[0].paragraphs[0].text).toMatch(/^This is a pet1t1on by the applicant/)
+  })
+
+  it('numbers paragraphs from 1 in each opinion', () => {
+    for (const o of r.opinions) expect(o.paragraphs[0].number).toBe(1)
   })
 })
