@@ -7,6 +7,9 @@ import sharp from 'sharp'
 
 import { Media } from './collections/Media'
 import { Staff } from './collections/Staff'
+import { AudioBriefs, Briefs, ErrorReports } from './collections/content/Briefs'
+import { Judgments, Opinions, Paragraphs } from './collections/content/Judgments'
+import { Courts, Judges, Statutes, Subjects, Tracks } from './collections/content/reference'
 import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
@@ -28,7 +31,21 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Staff, Media],
+  collections: [
+    Judgments,
+    Opinions,
+    Paragraphs,
+    Briefs,
+    AudioBriefs,
+    Tracks,
+    ErrorReports,
+    Courts,
+    Judges,
+    Subjects,
+    Statutes,
+    Staff,
+    Media,
+  ],
   editor: lexicalEditor(),
   secret: required('PAYLOAD_SECRET'),
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',

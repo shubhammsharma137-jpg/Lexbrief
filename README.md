@@ -16,6 +16,21 @@ npm run dev           # http://localhost:3000, admin at /admin
 
 The first visit to `/admin` asks you to create the first staff account (an admin).
 
+## Content model
+
+| Collection | What it holds |
+|---|---|
+| `judgments` | One Supreme Court judgment: title, citations, court, date, bench, subjects, statutes, cited cases. `visibility` is **hidden** until a reviewer publishes it. `sensitive` marks cases that need name masking. |
+| `opinions` | Each opinion in a judgment (majority, concurring, dissenting), in order. |
+| `paragraphs` | Numbered paragraphs. Anchor = opinion index + number (`o2-p14`), because numbering restarts in each opinion. |
+| `briefs` | The structured brief (summary, facts, issues, holding, ratio, obiter, audio script). One `status`: Ingested → AI draft → In review → Verified → Flagged. Every save is versioned (audit log). |
+| `audio-briefs` | The two-minute audio and its per-sentence timings. |
+| `tracks` | Ordered study tracks, e.g. Constitutional Law. |
+| `error-reports` | "Report an error" submissions from readers; staff only can read them. |
+| `courts`, `judges`, `subjects`, `statutes` | Reference data. |
+
+**Publication rule:** reader pages, search, Ask and the sitemap read only through `src/lib/content`. It queries with access control on, so readers never see a hidden judgment, its paragraphs, audio, or a brief that is not "AI draft" or "Verified". `tests/int/content-access.int.spec.ts` checks this.
+
 ## Database changes
 
 Schema changes only go through migrations (`push` is off):

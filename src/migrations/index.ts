@@ -1,4 +1,5 @@
-import * as migration_20261212_124429_initial_schema from './20261212_124429_initial_schema'
+import * as migration_20261212_124429_initial_schema from './20261212_124429_initial_schema';
+import * as migration_20261212_152450_content_model from './20261212_152450_content_model';
 
 export const migrations = [
   {
@@ -6,4 +7,9 @@ export const migrations = [
     down: migration_20261212_124429_initial_schema.down,
     name: '20261212_124429_initial_schema',
   },
-]
+  {
+    up: migration_20261212_152450_content_model.up,
+    down: migration_20261212_152450_content_model.down,
+    name: '20261212_152450_content_model'
+  },
+];

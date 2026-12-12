@@ -67,6 +67,17 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    judgments: Judgment;
+    opinions: Opinion;
+    paragraphs: Paragraph;
+    briefs: Brief;
+    'audio-briefs': AudioBrief;
+    tracks: Track;
+    'error-reports': ErrorReport;
+    courts: Court;
+    judges: Judge;
+    subjects: Subject;
+    statutes: Statute;
     staff: Staff;
     media: Media;
     'payload-kv': PayloadKv;
@@ -76,6 +87,17 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    judgments: JudgmentsSelect<false> | JudgmentsSelect<true>;
+    opinions: OpinionsSelect<false> | OpinionsSelect<true>;
+    paragraphs: ParagraphsSelect<false> | ParagraphsSelect<true>;
+    briefs: BriefsSelect<false> | BriefsSelect<true>;
+    'audio-briefs': AudioBriefsSelect<false> | AudioBriefsSelect<true>;
+    tracks: TracksSelect<false> | TracksSelect<true>;
+    'error-reports': ErrorReportsSelect<false> | ErrorReportsSelect<true>;
+    courts: CourtsSelect<false> | CourtsSelect<true>;
+    judges: JudgesSelect<false> | JudgesSelect<true>;
+    subjects: SubjectsSelect<false> | SubjectsSelect<true>;
+    statutes: StatutesSelect<false> | StatutesSelect<true>;
     staff: StaffSelect<false> | StaffSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -119,6 +141,191 @@ export interface StaffAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "judgments".
+ */
+export interface Judgment {
+  id: number;
+  /**
+   * Short title, e.g. "K.S. Puttaswamy v. Union of India"
+   */
+  title: string;
+  fullTitle?: string | null;
+  citations?:
+    | {
+        /**
+         * e.g. "(2017) 10 SCC 1"
+         */
+        text: string;
+        reporter: 'SCC' | 'AIR' | 'SCR' | 'neutral' | 'other';
+        id?: string | null;
+      }[]
+    | null;
+  caseNumber?: string | null;
+  court: number | Court;
+  decisionDate: string;
+  bench?: (number | Judge)[] | null;
+  subjects?: (number | Subject)[] | null;
+  statutes?: (number | Statute)[] | null;
+  /**
+   * Cases this judgment cites that are in the corpus
+   */
+  citedCases?: (number | Judgment)[] | null;
+  /**
+   * Original PDF (AWS Open Data mirror or sci.gov.in)
+   */
+  sourceUrl?: string | null;
+  /**
+   * Readers never see a hidden judgment, its brief, paragraphs or audio.
+   */
+  visibility: 'hidden' | 'published';
+  /**
+   * Sexual offence or juvenile case: names must be masked before publishing.
+   */
+  sensitive?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "courts".
+ */
+export interface Court {
+  id: number;
+  name: string;
+  shortName: string;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "judges".
+ */
+export interface Judge {
+  id: number;
+  /**
+   * As printed in the bench line, e.g. "J.S. Khehar"
+   */
+  name: string;
+  honorific?: ('CJI' | 'J') | null;
+  court?: (number | null) | Court;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subjects".
+ */
+export interface Subject {
+  id: number;
+  name: string;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "statutes".
+ */
+export interface Statute {
+  id: number;
+  /**
+   * e.g. "Constitution of India"
+   */
+  title: string;
+  shortTitle?: string | null;
+  year?: number | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "opinions".
+ */
+export interface Opinion {
+  id: number;
+  judgment: number | Judgment;
+  /**
+   * Order within the judgment, from 1
+   */
+  index: number;
+  kind: 'majority' | 'concurring' | 'dissenting' | 'partly_dissenting' | 'per_curiam';
+  authors?: (number | Judge)[] | null;
+  /**
+   * e.g. "Chandrachud J. (for himself, Khehar CJI, Agrawal J., Nazeer J.)"
+   */
+  label: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "paragraphs".
+ */
+export interface Paragraph {
+  id: number;
+  judgment: number | Judgment;
+  opinionIndex: number;
+  number: number;
+  /**
+   * Set from opinion index and number
+   */
+  anchor: string;
+  text: string;
+  isKey?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "briefs".
+ */
+export interface Brief {
+  id: number;
+  judgment: number | Judgment;
+  judgmentTitle?: string | null;
+  status: 'ingested' | 'ai_draft' | 'in_review' | 'verified' | 'flagged';
+  summary?: string | null;
+  facts?: string | null;
+  issues?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  holding?: string | null;
+  ratio?:
+    | {
+        text: string;
+        /**
+         * Supporting paragraphs, comma separated, e.g. "o1-p168, o1-p169"
+         */
+        anchors?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  obiter?:
+    | {
+        text: string;
+        anchors?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Two-minute script, read aloud by the audio brief
+   */
+  audioScript?: string | null;
+  reviewedBy?: (number | null) | Staff;
+  verifiedAt?: string | null;
+  draftModel?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "staff".
  */
 export interface Staff {
@@ -151,6 +358,73 @@ export interface Staff {
     | null;
   password?: string | null;
   collection: 'staff';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audio-briefs".
+ */
+export interface AudioBrief {
+  id: number;
+  judgment: number | Judgment;
+  url: string;
+  durationSeconds: number;
+  voice?: string | null;
+  /**
+   * [{ "text": "...", "start": 0.0, "end": 3.2 }], one per sentence of the script
+   */
+  sentences?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tracks".
+ */
+export interface Track {
+  id: number;
+  title: string;
+  subject?: (number | null) | Subject;
+  description?: string | null;
+  /**
+   * Cases in study order. Unpublished cases are skipped for readers.
+   */
+  items?:
+    | {
+        judgment: number | Judgment;
+        /**
+         * One line on why this case is here
+         */
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "error-reports".
+ */
+export interface ErrorReport {
+  id: number;
+  judgment: number | Judgment;
+  /**
+   * Paragraph or brief section the reader flagged
+   */
+  anchor?: string | null;
+  message: string;
+  resolved?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -195,6 +469,50 @@ export interface PayloadKv {
 export interface PayloadLockedDocument {
   id: number;
   document?:
+    | ({
+        relationTo: 'judgments';
+        value: number | Judgment;
+      } | null)
+    | ({
+        relationTo: 'opinions';
+        value: number | Opinion;
+      } | null)
+    | ({
+        relationTo: 'paragraphs';
+        value: number | Paragraph;
+      } | null)
+    | ({
+        relationTo: 'briefs';
+        value: number | Brief;
+      } | null)
+    | ({
+        relationTo: 'audio-briefs';
+        value: number | AudioBrief;
+      } | null)
+    | ({
+        relationTo: 'tracks';
+        value: number | Track;
+      } | null)
+    | ({
+        relationTo: 'error-reports';
+        value: number | ErrorReport;
+      } | null)
+    | ({
+        relationTo: 'courts';
+        value: number | Court;
+      } | null)
+    | ({
+        relationTo: 'judges';
+        value: number | Judge;
+      } | null)
+    | ({
+        relationTo: 'subjects';
+        value: number | Subject;
+      } | null)
+    | ({
+        relationTo: 'statutes';
+        value: number | Statute;
+      } | null)
     | ({
         relationTo: 'staff';
         value: number | Staff;
@@ -244,6 +562,188 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "judgments_select".
+ */
+export interface JudgmentsSelect<T extends boolean = true> {
+  title?: T;
+  fullTitle?: T;
+  citations?:
+    | T
+    | {
+        text?: T;
+        reporter?: T;
+        id?: T;
+      };
+  caseNumber?: T;
+  court?: T;
+  decisionDate?: T;
+  bench?: T;
+  subjects?: T;
+  statutes?: T;
+  citedCases?: T;
+  sourceUrl?: T;
+  visibility?: T;
+  sensitive?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "opinions_select".
+ */
+export interface OpinionsSelect<T extends boolean = true> {
+  judgment?: T;
+  index?: T;
+  kind?: T;
+  authors?: T;
+  label?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "paragraphs_select".
+ */
+export interface ParagraphsSelect<T extends boolean = true> {
+  judgment?: T;
+  opinionIndex?: T;
+  number?: T;
+  anchor?: T;
+  text?: T;
+  isKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "briefs_select".
+ */
+export interface BriefsSelect<T extends boolean = true> {
+  judgment?: T;
+  judgmentTitle?: T;
+  status?: T;
+  summary?: T;
+  facts?: T;
+  issues?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  holding?: T;
+  ratio?:
+    | T
+    | {
+        text?: T;
+        anchors?: T;
+        id?: T;
+      };
+  obiter?:
+    | T
+    | {
+        text?: T;
+        anchors?: T;
+        id?: T;
+      };
+  audioScript?: T;
+  reviewedBy?: T;
+  verifiedAt?: T;
+  draftModel?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audio-briefs_select".
+ */
+export interface AudioBriefsSelect<T extends boolean = true> {
+  judgment?: T;
+  url?: T;
+  durationSeconds?: T;
+  voice?: T;
+  sentences?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tracks_select".
+ */
+export interface TracksSelect<T extends boolean = true> {
+  title?: T;
+  subject?: T;
+  description?: T;
+  items?:
+    | T
+    | {
+        judgment?: T;
+        note?: T;
+        id?: T;
+      };
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "error-reports_select".
+ */
+export interface ErrorReportsSelect<T extends boolean = true> {
+  judgment?: T;
+  anchor?: T;
+  message?: T;
+  resolved?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "courts_select".
+ */
+export interface CourtsSelect<T extends boolean = true> {
+  name?: T;
+  shortName?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "judges_select".
+ */
+export interface JudgesSelect<T extends boolean = true> {
+  name?: T;
+  honorific?: T;
+  court?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subjects_select".
+ */
+export interface SubjectsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "statutes_select".
+ */
+export interface StatutesSelect<T extends boolean = true> {
+  title?: T;
+  shortTitle?: T;
+  year?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
