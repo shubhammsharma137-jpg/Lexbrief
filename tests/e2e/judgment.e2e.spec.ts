@@ -50,6 +50,19 @@ test.describe('Student studies a case', () => {
     await expect(page.getByRole('tab', { name: 'Judgment' })).toHaveAttribute('aria-selected', 'true')
   })
 
+  test('search finds the case by its text and a citation opens it', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('searchbox').fill('Nine judges assembled')
+    await page.getByRole('button', { name: 'Search' }).click()
+    await expect(page).toHaveURL(/\/search\?q=/)
+    const hit = page.getByRole('link').filter({ hasText: e2eCase.title })
+    await expect(hit).toBeVisible()
+    await expect(hit.locator('mark').first()).toBeVisible()
+
+    await page.goto('/search?q=' + encodeURIComponent('qqzzxx no such words'))
+    await expect(page.getByText('Nothing in the published cases matches')).toBeVisible()
+  })
+
   test('a hidden judgment is not found', async ({ page }) => {
     const res = await page.goto(`/judgments/${e2eCase.hiddenSlug}`)
     expect(res?.status()).toBe(404)

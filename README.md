@@ -23,6 +23,10 @@ npm run seed:dev
 
 `seed:dev` (refuses to run in production) does what a reviewer would do in the admin: short titles, SCC/AIR citations, the presiding Chief Justice, the track, and an **AI draft** brief for Puttaswamy with its key paragraphs. Golak Nath stays hidden because its opinions still need splitting by a reviewer.
 
+## Search
+
+Search is Postgres full-text search on a stored `tsvector` (paragraph text and titles, GIN-indexed, migration `20261212_170000_search_index`). It is raw SQL, so `src/lib/content/search.ts` filters `visibility = 'published'` itself; `tests/int/search.int.spec.ts` checks that hidden cases never appear. Semantic ranking with embeddings comes later, once an embedding model is chosen.
+
 ## Reader pages
 
 | Page | What it shows |
@@ -30,6 +34,7 @@ npm run seed:dev
 | `/` | Search box and the Constitutional Law track |
 | `/tracks/[slug]` | The track as a casebook list, published cases only |
 | `/judgments/[slug]` | Running head, BEFORE line, the AI draft / Verified stamp, audio brief (or "coming soon"), tabs for Brief, Judgment, Cited and Ask, case details, copy citation, report an error |
+| `/search?q=` | Full-text search over published cases with highlighted snippets; a citation such as `(1978) 1 SCC 248` or `2017 INSC 801` redirects to its case |
 | `/sources`, `/privacy` | Sources and licence; what is kept |
 
 Paragraph links use the anchor scheme (`#o1-p185`): opening one switches to the Judgment tab and briefly highlights the paragraph.

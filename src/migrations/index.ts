@@ -1,3 +1,4 @@
+import * as migration_20261212_170000_search_index from './20261212_170000_search_index'
 import * as migration_20261212_124429_initial_schema from './20261212_124429_initial_schema';
 import * as migration_20261212_152450_content_model from './20261212_152450_content_model';
 import * as migration_20261212_153829_judgment_source from './20261212_153829_judgment_source';
@@ -23,5 +24,10 @@ export const migrations = [
     up: migration_20261212_155138_judgment_presiding.up,
     down: migration_20261212_155138_judgment_presiding.down,
     name: '20261212_155138_judgment_presiding'
+  },
+  {
+    up: migration_20261212_170000_search_index.up,
+    down: migration_20261212_170000_search_index.down,
+    name: '20261212_170000_search_index',
   },
 ];

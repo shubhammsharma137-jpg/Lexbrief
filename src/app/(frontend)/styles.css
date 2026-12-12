@@ -956,3 +956,9 @@ a:visited {
   padding-top: var(--space-md);
   margin-top: var(--space-2xl);
 }
+
+mark {
+  background: var(--highlight);
+  color: var(--text);
+  padding: 0 1px;
+}
