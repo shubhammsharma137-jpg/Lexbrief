@@ -31,6 +31,18 @@ The first visit to `/admin` asks you to create the first staff account (an admin
 
 **Publication rule:** reader pages, search, Ask and the sitemap read only through `src/lib/content`. It queries with access control on, so readers never see a hidden judgment, its paragraphs, audio, or a brief that is not "AI draft" or "Verified". `tests/int/content-access.int.spec.ts` checks this.
 
+## Importing judgments
+
+Judgments come from the [AWS Open Data mirror of Supreme Court judgments](https://registry.opendata.aws/indian-supreme-court-judgments/) (CC BY 4.0). Each one is identified by its data path (the SCR volume and pages), and an optional slug follows a colon:
+
+```sh
+npm run import:sc -- 2017_10_569_999:k-s-puttaswamy-v-union-of-india-2017
+```
+
+The importer downloads the metadata and PDF (cached in `.cache/sc`), extracts the text, removes running heads, page numbers and margin letters, and splits it into opinions and numbered paragraphs. Numbering restarts in each opinion, and quoted clauses numbered "1." are not mistaken for paragraphs. The judgment lands **hidden**, with an "Ingested" brief. Notes for the reviewer (paragraph-number gaps from OCR, sensitive-case signals) are stored on the judgment in the admin. Re-running replaces the paragraphs.
+
+Puttaswamy, for example, imports as 7 parts (six opinions and the Order of the Court) with 481 paragraphs.
+
 ## Database changes
 
 Schema changes only go through migrations (`push` is off):

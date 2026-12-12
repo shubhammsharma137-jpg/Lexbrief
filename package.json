@@ -20,9 +20,11 @@
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
     "migrate:status": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:status",
     "db:up": "docker compose up -d postgres",
-    "setup:local": "node scripts/setup-local.mjs"
+    "setup:local": "node scripts/setup-local.mjs",
+    "import:sc": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/import-sc.ts"
   },
   "dependencies": {
+    "@payloadcms/db-postgres": "3.96.0",
     "@payloadcms/next": "3.96.0",
     "@payloadcms/richtext-lexical": "3.96.0",
     "@payloadcms/ui": "3.96.0",
@@ -34,7 +36,7 @@
     "react": "19.2.9",
     "react-dom": "19.2.9",
     "sharp": "0.35.4",
-    "@payloadcms/db-postgres": "3.96.0"
+    "unpdf": "^3.1.0"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

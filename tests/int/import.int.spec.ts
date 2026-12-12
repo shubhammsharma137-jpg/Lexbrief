@@ -1,0 +1,77 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+
+import { parseMetadata, titleCaseName } from '@/lib/import/metadata'
+import { cleanLines, splitOpinions, tidyOcr } from '@/lib/import/scr'
+import { sensitiveSignals } from '@/lib/import/sensitive'
+
+// Real OCR lines from [2017] 10 S.C.R. 569 (AWS Open Data mirror of SC judgments).
+const excerpt = readFileSync('tests/fixtures/puttaswamy-scr-excerpt.txt', 'utf8')
+
+describe('SCR parser on a multi-opinion judgment', () => {
+  const opinions = splitOpinions(cleanLines(excerpt))
+
+  it('finds each opinion and the order of the court, in order', () => {
+    expect(opinions.map((o) => o.author)).toEqual(['Dr D. Y. Chandrachud, J', 'Sanjay Kishan Kaul, J', 'Order of the Court'])
+    expect(opinions.map((o) => o.index)).toEqual([1, 2, 3])
+  })
+
+  it('restarts paragraph numbering in every opinion', () => {
+    for (const o of opinions) expect(o.paragraphs.map((p) => p.number)).toEqual([1, 2])
+  })
+
+  it('reads an OCR "I." as paragraph 1', () => {
+    expect(opinions[1].paragraphs[0].text).toMatch(/^I have had the benefit of reading/)
+  })
+
+  it('does not treat a quoted "1." inside an opinion as a new paragraph', () => {
+    const texts = opinions[0].paragraphs.map((p) => p.text)
+    expect(texts.some((t) => t.startsWith('Everyone has the right'))).toBe(false)
+  })
+
+  it('strips running heads, page numbers and margin letters', () => {
+    const all = opinions.flatMap((o) => o.paragraphs.map((p) => p.text)).join('\n')
+    expect(all).not.toMatch(/SUPREME COURT REPORTS|<<<PAGE|UNION OF INDIA \d{3}/)
+    expect(opinions[1].paragraphs[0].text).not.toMatch(/erudite C opinions/)
+  })
+
+  it('keeps the operative order intact', () => {
+    expect(opinions[2].paragraphs[1].text).toContain('The decision in M P Sharma which holds that the right to privacy is not protected by the Constitution stands over-ruled')
+  })
+})
+
+describe('metadata', () => {
+  const raw = `<p>disclaimer text</p> JUSTICE K S PUTTASWAMY (RETD.), AND ANR. versus UNION OF INDIA AND ORS. - [2017] 10 S.C.R. 569 2017 INSC 801 Coram : J.S. KHEHAR * , JASTI CHELAMESWAR * , D.Y. CHANDRACHUD, S. ABDUL NAZEER Constitution of India - Right to privacy Decision Date : 24-08-2017 | Case No : WRIT PETITION (CIVIL) No. 494/2012 | Disposal Nature : Reference answered | Bench : 9 Judges Flip view PDF`
+  const m = parseMetadata(raw)
+
+  it('reads citations, date, case number and bench', () => {
+    expect(m.scrCitation).toBe('[2017] 10 S.C.R. 569')
+    expect(m.neutralCitation).toBe('2017 INSC 801')
+    expect(m.decisionDate).toBe('2017-08-24')
+    expect(m.caseNumber).toBe('WRIT PETITION (CIVIL) No. 494/2012')
+    expect(m.benchSize).toBe(9)
+  })
+
+  it('reads the coram as names', () => {
+    expect(m.coram).toEqual(['J.S. Khehar', 'Jasti Chelameswar', 'D.Y. Chandrachud', 'S. Abdul Nazeer'])
+  })
+
+  it('builds a reporter-style title', () => {
+    expect(m.title).toBe('Justice K S Puttaswamy (Retd.) v. Union of India')
+  })
+
+  it('title-cases names with initials', () => {
+    expect(titleCaseName('ABHAY MANOHAR SAPRE')).toBe('Abhay Manohar Sapre')
+  })
+})
+
+describe('OCR tidy and sensitive-case signals', () => {
+  it('fixes common SCR OCR slips', () => {
+    expect(tidyOcr('under A1t.21 and Part Ill')).toBe('under Art.21 and Part III')
+  })
+
+  it('flags sexual-offence and juvenile cases for masking review', () => {
+    expect(sensitiveSignals('conviction under Section 376 IPC; the prosecutrix deposed')).toEqual(['Section 376 IPC', 'prosecutrix'])
+    expect(sensitiveSignals('Right to privacy under Article 21')).toEqual([])
+  })
+})

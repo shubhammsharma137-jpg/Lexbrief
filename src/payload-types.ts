@@ -183,6 +183,21 @@ export interface Judgment {
    */
   sensitive?: boolean | null;
   slug: string;
+  /**
+   * Set by the importer. Readers never see this.
+   */
+  source?: {
+    /**
+     * AWS Open Data path, e.g. 2017_10_569_999
+     */
+    dataPath?: string | null;
+    headnote?: string | null;
+    /**
+     * Paragraph-number gaps and sensitive-case signals for the reviewer to check
+     */
+    importNotes?: string | null;
+    importedAt?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -588,6 +603,14 @@ export interface JudgmentsSelect<T extends boolean = true> {
   visibility?: T;
   sensitive?: T;
   slug?: T;
+  source?:
+    | T
+    | {
+        dataPath?: T;
+        headnote?: T;
+        importNotes?: T;
+        importedAt?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }

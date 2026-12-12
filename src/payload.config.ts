@@ -47,6 +47,9 @@ export default buildConfig({
     Media,
   ],
   editor: lexicalEditor(),
+  // Some judgment paragraphs are very long (Puttaswamy, Chandrachud J., para 134 runs
+  // to ~115,000 characters of comparative law), well past the 40,000 default.
+  defaultMaxTextLength: 500_000,
   secret: required('PAYLOAD_SECRET'),
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
   typescript: {

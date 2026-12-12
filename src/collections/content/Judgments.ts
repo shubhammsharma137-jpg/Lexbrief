@@ -1,4 +1,6 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, FieldAccess } from 'payload'
+
+const staffField: FieldAccess = ({ req }) => (req.user as { collection?: string } | null)?.collection === 'staff'
 
 import { isAdmin, isStaff } from '../../access/staff'
 import { childOfJudgmentRead, judgmentRead } from '../../access/content'
@@ -46,6 +48,18 @@ export const Judgments: CollectionConfig = {
       admin: { position: 'sidebar', description: 'Sexual offence or juvenile case: names must be masked before publishing.' },
     },
     { name: 'slug', type: 'text', required: true, unique: true, index: true, admin: { position: 'sidebar' } },
+    {
+      name: 'source',
+      type: 'group',
+      access: { read: staffField },
+      admin: { description: 'Set by the importer. Readers never see this.' },
+      fields: [
+        { name: 'dataPath', type: 'text', admin: { description: 'AWS Open Data path, e.g. 2017_10_569_999' } },
+        { name: 'headnote', type: 'textarea' },
+        { name: 'importNotes', type: 'textarea', admin: { description: 'Paragraph-number gaps and sensitive-case signals for the reviewer to check' } },
+        { name: 'importedAt', type: 'date' },
+      ],
+    },
   ],
 }
 
