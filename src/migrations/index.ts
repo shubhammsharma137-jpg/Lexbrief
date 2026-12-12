@@ -1,3 +1,4 @@
+import * as migration_20261212_180000_reader_auth_library from './20261212_180000_reader_auth_library'
 import * as migration_20261212_170000_search_index from './20261212_170000_search_index'
 import * as migration_20261212_124429_initial_schema from './20261212_124429_initial_schema';
 import * as migration_20261212_152450_content_model from './20261212_152450_content_model';
@@ -29,5 +30,10 @@ export const migrations = [
     up: migration_20261212_170000_search_index.up,
     down: migration_20261212_170000_search_index.down,
     name: '20261212_170000_search_index',
+  },
+  {
+    up: migration_20261212_180000_reader_auth_library.up,
+    down: migration_20261212_180000_reader_auth_library.down,
+    name: '20261212_180000_reader_auth_library',
   },
 ];

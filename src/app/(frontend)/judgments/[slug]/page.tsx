@@ -2,7 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { getReader } from '@/lib/auth/session'
 import { getPublishedJudgment } from '@/lib/content'
+import { isSaved, listNotes } from '@/lib/library'
 import { citeText } from '@/lib/content/cite'
 import { benchSize, formatDate, primaryCitation } from '@/lib/content/format'
 import { paragraphLabel } from '@/lib/content/paragraphs'
@@ -11,6 +13,7 @@ import { AudioBrief } from './AudioBrief'
 import { BriefView } from './BriefView'
 import { CiteBlock } from './CiteBlock'
 import { ReaderTabs } from './ReaderTabs'
+import { LibraryBlock } from './LibraryBlock'
 import { ReportError } from './ReportError'
 
 export const dynamic = 'force-dynamic'
@@ -40,7 +43,7 @@ function beforeLine(bench: (number | Judge)[], presiding: number | Judge | null 
 
 export default async function JudgmentPage({ params }: Props) {
   const { slug } = await params
-  const bundle = await getPublishedJudgment(slug)
+  const [bundle, reader] = await Promise.all([getPublishedJudgment(slug), getReader()])
   if (!bundle) notFound()
 
   const { judgment: j, opinions, paragraphs, brief, audio } = bundle
@@ -176,6 +179,16 @@ export default async function JudgmentPage({ params }: Props) {
               )}
             </dl>
           </div>
+          <div className="aside-block" id="library">
+            <h2>Your library</h2>
+            <LibraryBlock
+              judgmentId={j.id}
+              slug={j.slug}
+              signedIn={Boolean(reader)}
+              saved={reader ? await isSaved(reader.id, j.id) : false}
+              notes={reader ? (await listNotes(reader.id, j.id)).map(({ id, anchor, body }) => ({ id, anchor, body })) : []}
+            />
+          </div>
           <div className="aside-block" id="cite">
             <h2>Cite</h2>
             <CiteBlock text={citeText(j)} />
@@ -189,6 +202,7 @@ export default async function JudgmentPage({ params }: Props) {
 
       <nav className="bottom-bar" aria-label="Case actions">
         <a href="#brief-top">Brief</a>
+        <a href="#library">Save</a>
         <a href="#cite">Cite</a>
         <a href="#report">Report</a>
         <Link href="/">Home</Link>

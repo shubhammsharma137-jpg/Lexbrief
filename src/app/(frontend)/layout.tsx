@@ -1,5 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
+
+import { getReader } from '@/lib/auth/session'
 import { Hind, Noto_Sans } from 'next/font/google'
 
 import './styles.css'
@@ -28,6 +30,7 @@ export const metadata = {
 export const viewport = { themeColor: '#140707' }
 
 export default async function RootLayout(props: { children: React.ReactNode }) {
+  const reader = await getReader()
   const { children } = props
 
   return (
@@ -54,9 +57,15 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
               <Link className="nav-link" href="/tracks/constitutional-law">
                 Tracks
               </Link>
-              <Link className="btn btn-primary" href="/admin">
-                Sign in
-              </Link>
+              {reader ? (
+                <Link className="btn btn-secondary" href="/library">
+                  Library
+                </Link>
+              ) : (
+                <Link className="btn btn-primary" href="/sign-in">
+                  Sign in
+                </Link>
+              )}
             </nav>
           </div>
         </header>

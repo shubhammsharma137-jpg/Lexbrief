@@ -962,3 +962,58 @@ mark {
   color: var(--text);
   padding: 0 1px;
 }
+
+/* Sign-in, library and notes */
+.narrow {
+  max-width: 34rem;
+}
+
+.stack {
+  display: grid;
+  gap: 14px;
+}
+
+.switch,
+.aside-text {
+  font-size: 0.9375rem;
+  color: var(--text-body);
+}
+
+.alert-error {
+  border-left-color: var(--error);
+  color: var(--error);
+}
+
+.link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.notes li {
+  border-left: 2px solid var(--rule);
+  padding-left: 10px;
+}
+
+.notes p {
+  margin: 2px 0 4px;
+  white-space: pre-wrap;
+}
+
+.note-anchor {
+  font-family: var(--font-head);
+  font-size: 0.8125rem;
+}
