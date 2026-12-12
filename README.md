@@ -9,11 +9,9 @@ Next.js 16 with Payload 3 embedded, on Postgres 17 with pgvector. Read [DESIGN.m
 Needs Node 24+ and Docker.
 
 ```sh
-cp .env.example .env          # then set PAYLOAD_SECRET
 npm install
-npm run db:up                 # Postgres + pgvector on localhost:54329
-npm run migrate
-npm run dev                   # http://localhost:3000, admin at /admin
+npm run setup:local   # creates .env, starts Postgres + pgvector on localhost:54329, runs migrations
+npm run dev           # http://localhost:3000, admin at /admin
 ```
 
 The first visit to `/admin` asks you to create the first staff account (an admin).
