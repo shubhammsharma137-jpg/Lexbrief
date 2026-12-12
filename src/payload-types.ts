@@ -163,7 +163,14 @@ export interface Judgment {
   caseNumber?: string | null;
   court: number | Court;
   decisionDate: string;
+  /**
+   * In the order the report lists them
+   */
   bench?: (number | Judge)[] | null;
+  /**
+   * The Chief Justice on this bench, if any (listed first as "CJI" in the BEFORE line)
+   */
+  presiding?: (number | null) | Judge;
   subjects?: (number | Subject)[] | null;
   statutes?: (number | Statute)[] | null;
   /**
@@ -223,7 +230,6 @@ export interface Judge {
    * As printed in the bench line, e.g. "J.S. Khehar"
    */
   name: string;
-  honorific?: ('CJI' | 'J') | null;
   court?: (number | null) | Court;
   slug: string;
   updatedAt: string;
@@ -596,6 +602,7 @@ export interface JudgmentsSelect<T extends boolean = true> {
   court?: T;
   decisionDate?: T;
   bench?: T;
+  presiding?: T;
   subjects?: T;
   statutes?: T;
   citedCases?: T;
@@ -740,7 +747,6 @@ export interface CourtsSelect<T extends boolean = true> {
  */
 export interface JudgesSelect<T extends boolean = true> {
   name?: T;
-  honorific?: T;
   court?: T;
   slug?: T;
   updatedAt?: T;

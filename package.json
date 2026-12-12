@@ -21,7 +21,8 @@
     "migrate:status": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:status",
     "db:up": "docker compose up -d postgres",
     "setup:local": "node scripts/setup-local.mjs",
-    "import:sc": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/import-sc.ts"
+    "import:sc": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/import-sc.ts",
+    "seed:dev": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/seed-dev.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.96.0",

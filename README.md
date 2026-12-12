@@ -14,6 +14,26 @@ npm run setup:local   # creates .env, starts Postgres + pgvector on localhost:54
 npm run dev           # http://localhost:3000, admin at /admin
 ```
 
+To fill a local database with the Constitutional Law track (six real judgments, about 50 MB of PDFs on first run):
+
+```sh
+npm run import:sc -- 1950_1_88_334:a-k-gopalan-v-state-of-madras-1950 1967_2_762_948:i-c-golak-nath-v-state-of-punjab-1967 1978_2_621_776:maneka-gandhi-v-union-of-india-1978 1981_1_206_342:minerva-mills-v-union-of-india-1980 1994_2_644_1000:s-r-bommai-v-union-of-india-1994 2017_10_569_999:k-s-puttaswamy-v-union-of-india-2017
+npm run seed:dev
+```
+
+`seed:dev` (refuses to run in production) does what a reviewer would do in the admin: short titles, SCC/AIR citations, the presiding Chief Justice, the track, and an **AI draft** brief for Puttaswamy with its key paragraphs. Golak Nath stays hidden because its opinions still need splitting by a reviewer.
+
+## Reader pages
+
+| Page | What it shows |
+|---|---|
+| `/` | Search box and the Constitutional Law track |
+| `/tracks/[slug]` | The track as a casebook list, published cases only |
+| `/judgments/[slug]` | Running head, BEFORE line, the AI draft / Verified stamp, audio brief (or "coming soon"), tabs for Brief, Judgment, Cited and Ask, case details, copy citation, report an error |
+| `/sources`, `/privacy` | Sources and licence; what is kept |
+
+Paragraph links use the anchor scheme (`#o1-p185`): opening one switches to the Judgment tab and briefly highlights the paragraph.
+
 The first visit to `/admin` asks you to create the first staff account (an admin).
 
 ## Content model

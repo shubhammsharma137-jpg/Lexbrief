@@ -31,7 +31,7 @@
   --space-2xl: 32px;
   --space-3xl: 48px;
   --space-4xl: 72px;
-  --gutter: 28px;
+  --gutter: 36px;
   --margin: 20px;
   --measure: 68ch;
   --wide: 1160px;
@@ -740,15 +740,14 @@ a:visited {
 
 .para.key {
   background: var(--key-tint);
-  box-shadow: -8px 0 0 var(--key-tint);
-  border-right: 0;
+  box-shadow: -10px 0 0 var(--key-tint), 10px 0 0 var(--key-tint);
   position: relative;
 }
 
 .para.key::before {
   content: '';
   position: absolute;
-  left: calc(var(--gutter) - 2px);
+  left: -10px;
   top: 0;
   bottom: 0;
   width: 2px;
@@ -761,7 +760,20 @@ a:visited {
 }
 
 .para:target {
-  background: var(--highlight);
+  animation: jump-tint 2.4s ease-out;
+}
+
+@keyframes jump-tint {
+  from {
+    background: var(--highlight);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .para:target {
+    animation: none;
+    outline: 2px solid var(--highlight);
+  }
 }
 
 .opinion-head {

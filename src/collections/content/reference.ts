@@ -31,7 +31,6 @@ export const Judges: CollectionConfig = {
   access: staffWrite,
   fields: [
     { name: 'name', type: 'text', required: true, admin: { description: 'As printed in the bench line, e.g. "J.S. Khehar"' } },
-    { name: 'honorific', type: 'select', defaultValue: 'J', options: ['CJI', 'J'] },
     { name: 'court', type: 'relationship', relationTo: 'courts' },
     slugField,
   ],
