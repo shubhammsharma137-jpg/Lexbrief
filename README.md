@@ -41,6 +41,16 @@ The library (saved cases and notes against paragraphs) is in `src/lib/library`. 
 
 Signed-in readers are asked once, in a band under the header (not a modal), whether LexBrief may record usage events: visit start, brief opened, paragraph jumped to, audio progress, end of brief reached. Without a yes nothing is written: `recordEvent` in `src/lib/events` inserts through a `SELECT` on the reader's consent row. Readers can turn events off in `/library`, which also deletes what was recorded. Events go to LexBrief's own Postgres and nowhere else. The notice is at `/privacy`; bump `NOTICE_VERSION` to ask again after a material change.
 
+## Review queue
+
+**`/admin/review-queue`** (admin nav, staff only) is the reviewer's worklist, oldest first:
+
+1. **Waiting to be published.** Imported cases are still hidden. Each row shows its brief status, the import notes (paragraph-number gaps, LexBrief-numbered paragraphs) and any sensitive-case flag.
+2. **Briefs not yet verified** on published cases.
+3. **Error reports** from readers that nobody has resolved.
+
+Publishing is still the `visibility` field on the case. Drafting a brief with AI happens on request (eng review D10) and stays off until `ANTHROPIC_API_KEY` is set; the queue says which.
+
 Staff see totals at **`/admin/usage-report`** (linked in the admin nav): readers who came back within a week, and cases finished in under ten minutes. These are the memo's 29 January 2027 checks. `tests/int/events.int.spec.ts` covers the consent rule and the report query on fixture events.
 
 ## Reader pages

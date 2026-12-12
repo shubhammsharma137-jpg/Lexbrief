@@ -1,12 +1,14 @@
 import { test, expect, Page } from '@playwright/test'
 import { login } from '../helpers/login'
 import { seedTestUser, cleanupTestUser, testUser } from '../helpers/seedUser'
+import { cleanupCase, seedCase } from '../helpers/seedCase'
 
 test.describe('Admin Panel', () => {
   let page: Page
 
   test.beforeAll(async ({ browser }, testInfo) => {
     await seedTestUser()
+    await seedCase()
 
     // A context made by hand does not inherit the config's baseURL.
     const context = await browser.newContext({ baseURL: testInfo.project.use.baseURL })
@@ -17,6 +19,7 @@ test.describe('Admin Panel', () => {
 
   test.afterAll(async () => {
     await cleanupTestUser()
+    await cleanupCase()
   })
 
   test('can navigate to dashboard', async () => {
@@ -36,6 +39,22 @@ test.describe('Admin Panel', () => {
     await expect(page).toHaveURL(/\/admin\/collections\/staff\/[a-zA-Z0-9-_]+/)
     await expect(page.locator('input[name="email"]')).toBeVisible()
     await expect(page.locator('#field-role')).toBeVisible()
+  })
+
+  test('review queue lists hidden cases and open error reports', async () => {
+    const res = await page.request.get('/api/judgments?where[slug][equals]=e2e-puttaswamy-excerpt&depth=0')
+    const judgmentId = (await res.json()).docs[0].id
+    await page.request.post('/api/error-reports', { data: { judgment: judgmentId, anchor: 'o3-p2', message: 'Queue check: misread word' } })
+
+    await page.goto('/admin')
+    await expect(page.getByRole('link', { name: 'Review queue' })).toHaveAttribute('href', '/admin/review-queue')
+    await page.goto('/admin/review-queue')
+    await expect(page.getByRole('heading', { name: 'Review queue' })).toBeVisible()
+    const waiting = page.locator('section', { has: page.getByRole('heading', { name: /Waiting to be published/ }) })
+    await expect(waiting.getByRole('link', { name: 'Hidden case awaiting review' })).toBeVisible()
+    await expect(waiting.getByRole('link', { name: /e2e|excerpt/i })).toHaveCount(0)
+    const reports = page.locator('section', { has: page.getByRole('heading', { name: /Error reports/ }) })
+    await expect(reports.getByText('Queue check: misread word')).toBeVisible()
   })
 
   test('can open the usage report from the nav', async () => {

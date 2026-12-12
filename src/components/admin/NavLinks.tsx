@@ -4,6 +4,7 @@ import Link from 'next/link'
 export function NavLinks() {
   return (
     <div style={{ display: 'grid', gap: 6, marginTop: 16 }}>
+      <Link href="/admin/review-queue">Review queue</Link>
       <Link href="/admin/usage-report">Usage report</Link>
     </div>
   )

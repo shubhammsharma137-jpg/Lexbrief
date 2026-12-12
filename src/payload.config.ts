@@ -30,6 +30,7 @@ export default buildConfig({
     components: {
       afterNavLinks: ['/components/admin/NavLinks#NavLinks'],
       views: {
+        reviewQueue: { Component: '/components/admin/ReviewQueue#ReviewQueue', path: '/review-queue' },
         usageReport: { Component: '/components/admin/UsageReport#UsageReport', path: '/usage-report' },
       },
     },
