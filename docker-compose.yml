@@ -1,0 +1,22 @@
+# Local development database. Postgres 17 with pgvector, matching production.
+#   npm run db:up
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lexbrief
+      POSTGRES_PASSWORD: lexbrief
+      POSTGRES_DB: lexbrief
+    ports:
+      - '54329:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U lexbrief']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

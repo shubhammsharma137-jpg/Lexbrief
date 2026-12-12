@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LexBrief — design system preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Hind:wght@400;500;600&family=Hind+Madurai:wght@400;500&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif+Tamil:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#F2F4F1; --surface:#FAFBF9; --ink:#15203A; --muted:#4B5467;
+  --verified:#1D5A43; --on-verified:#FFFFFF; --key-tint:#E2EBE4; --highlight:#E6EE8C;
+  --visited:#5A4A2E; --error:#9A2B1E; --warning:#7A5200; --rule:#B9C2BC; --control:#7E8983;
+  --serif:"Literata","Noto Serif Devanagari","Noto Serif Tamil",Georgia,serif;
+  --sans:"Hind","Hind Madurai",sans-serif;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
+}
+*{box-sizing:border-box}
+html{background:var(--ground);color:var(--ink);-webkit-text-size-adjust:100%}
+body{margin:0;font:400 18px/1.55 var(--serif);font-variant-numeric:oldstyle-nums proportional-nums;font-optical-sizing:auto}
+::selection{background:var(--highlight);color:var(--ink)}
+:focus-visible{outline:2px solid var(--verified);outline-offset:2px}
+a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+a:visited{color:var(--visited)}
+.tnum,.num,time{font-variant-numeric:lining-nums tabular-nums}
+.sans{font-family:var(--sans)}
+.wrap{max-width:1180px;margin:0 auto;padding:var(--s7) var(--s5)}
+h1.page{font:600 34px/1.15 var(--serif);font-variation-settings:"opsz" 48;margin:0 0 var(--s2)}
+.lede{font-size:18px;color:var(--muted);max-width:62ch;margin:0}
+h2.sec{font:600 13px/1 var(--sans);letter-spacing:.02em;color:var(--muted);margin:var(--s7) 0 var(--s4);padding-top:var(--s4);border-top:1px solid var(--rule)}
+.grid2{display:grid;grid-template-columns:1fr;gap:var(--s6)}
+@media(min-width:900px){.grid2{grid-template-columns:400px 1fr}}
+
+/* reporter apparatus */
+.runhead{display:flex;justify-content:space-between;font:500 13px/1 var(--sans);color:var(--muted);padding:var(--s3) 0;border-bottom:1px solid var(--rule)}
+.runhead .cit{color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
+.title{font:600 26px/1.2 var(--serif);font-variation-settings:"opsz" 36;margin:var(--s4) 0 var(--s2)}
+.meta{font:400 15px/1.4 var(--sans);color:var(--muted)}
+.meta button{font:inherit;color:var(--ink);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+.before{font:400 15px/1.5 var(--sans);margin:var(--s2) 0 0}
+.before b{font-weight:600}
+.stamp{display:inline-flex;gap:var(--s2);align-items:baseline;margin:var(--s4) 0;padding:6px 10px;border:1.5px solid var(--verified);color:var(--verified);font:500 13px/1.2 var(--sans)}
+.stamp::before{content:"";width:6px;height:6px;background:var(--verified);transform:translateY(-1px)}
+.stamp.draft{border-style:dashed;border-color:var(--muted);color:var(--muted)}
+.stamp.draft::before{background:none;border:1px solid var(--muted)}
+.held{font-size:18px;margin:0 0 var(--s4)}
+.sidehead{font:600 15px/1.3 var(--sans);margin:var(--s5) 0 var(--s1)}
+.brief p{margin:0 0 var(--s3)}
+.brief section{border-top:1px solid var(--rule);padding-top:var(--s3)}
+
+/* paragraphs with hanging gutter + key mark */
+.para{position:relative;padding-left:28px;margin:0 0 var(--s4)}
+.para .n{position:absolute;left:0;top:.2em;font:500 13px/1.4 var(--sans);color:var(--muted);font-variant-numeric:lining-nums tabular-nums}
+.para.key{background:var(--key-tint);box-shadow:-8px 0 0 var(--key-tint),8px 0 0 var(--key-tint)}
+.para.key::before{content:"";position:absolute;left:-8px;top:0;bottom:0;width:2px;background:var(--verified)}
+.para.key .n{color:var(--verified);font-weight:600}
+.masked{font-variant:small-caps;letter-spacing:.02em}
+
+/* player merged into bottom bar */
+.play{display:flex;align-items:center;gap:var(--s3);margin:var(--s4) 0;padding:var(--s3) 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.pbtn{width:48px;height:48px;border-radius:50%;border:0;background:var(--ink);color:var(--ground);display:grid;place-items:center;cursor:pointer;flex:none}
+.pbtn svg{width:18px;height:18px}
+.plabel{font:500 15px/1.2 var(--sans)}
+.plabel small{display:block;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.speed{margin-left:auto;font:500 14px/1 var(--sans);border:1px solid var(--control);background:var(--surface);color:var(--ink);padding:10px 10px;min-height:44px}
+.track{height:2px;background:var(--rule);margin-top:6px;position:relative}
+.track i{position:absolute;left:0;top:0;bottom:0;width:38%;background:var(--ink)}
+.transcript{margin:0 0 var(--s4)}
+.transcript span{border-radius:0}
+.transcript .now{background:var(--highlight);box-shadow:0 0 0 2px var(--highlight)}
+.bar{display:flex;align-items:center;gap:0;border-top:1px solid var(--rule);background:var(--surface);font:500 14px/1 var(--sans)}
+.bar button{flex:1;min-height:52px;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer}
+.bar .mini{flex:2.2;white-space:nowrap;display:flex;align-items:center;gap:var(--s2);padding-left:var(--s3);border-right:1px solid var(--rule)}
+.bar .mini .pbtn{width:36px;height:36px}
+.bar .mini small{color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* tabs */
+.tabs{display:flex;border-bottom:1px solid var(--rule);font:500 15px/1 var(--sans);background:var(--ground)}
+.tabs button{flex:1;background:none;border:0;padding:14px 0;color:var(--muted);font:inherit;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.backpill{display:inline-block;font:500 13px/1 var(--sans);background:var(--ink);color:var(--ground);padding:10px 14px;margin:var(--s3) 0;text-decoration:none}
+.backpill:visited{color:var(--ground)}
+
+/* phone frame */
+.phone{width:375px;justify-self:start;max-width:100%;border:1px solid var(--rule);background:var(--ground);display:flex;flex-direction:column}
+.phone .scroll{padding:0 20px var(--s5)}
+.caption{font:400 13px/1.4 var(--sans);color:var(--muted);margin:var(--s2) 0 0}
+
+/* desktop */
+.desk{border:1px solid var(--rule);background:var(--ground);padding:0 var(--s6) var(--s6)}
+.desk .cols{display:grid;grid-template-columns:minmax(0,68ch) 260px;gap:var(--s7)}
+.margin{border-left:1px solid var(--rule);padding-left:var(--s5);font:400 15px/1.5 var(--sans)}
+.margin h3{font:600 13px/1 var(--sans);color:var(--muted);margin:var(--s5) 0 var(--s2)}
+.ask label{display:block;font:500 14px/1.3 var(--sans);margin-bottom:var(--s1)}
+.ask textarea{width:100%;font:400 16px/1.4 var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--control);padding:10px;min-height:72px;resize:vertical}
+.answer{font:400 16px/1.5 var(--serif);margin-top:var(--s3)}
+.answer p{position:relative;padding-left:64px;margin:0 0 var(--s2)}
+.answer .pin{position:absolute;left:0;top:.15em;font:600 13px/1.4 var(--sans);color:var(--verified);text-decoration:none}
+.dropped{font:400 13px/1.4 var(--sans);color:var(--muted);border-top:1px solid var(--rule);padding-top:var(--s2)}
+
+/* casebook */
+.casebook{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.casebook li{border-bottom:1px solid var(--rule)}
+.casebook a{display:grid;grid-template-columns:28px 1fr auto;gap:0 var(--s3);padding:var(--s3) 0;text-decoration:none;min-height:56px}
+.casebook .no{font:500 13px/1.6 var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+.casebook .t{font:600 17px/1.3 var(--serif)}
+.casebook .y{font:400 15px/1.3 var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+.casebook .h{grid-column:2/4;font:400 15px/1.45 var(--serif);color:var(--muted);margin-top:2px}
+.casebook .r{font:400 13px/1.6 var(--sans);color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.casebook .done{color:var(--verified);font-weight:600}
+
+/* sheet */
+.sheet{border:1px solid var(--rule);border-top:2px solid var(--ink);background:var(--surface);padding:var(--s5) 20px;max-width:375px}
+.sheet h4{font:600 15px/1.2 var(--sans);margin:0 0 var(--s3)}
+.citeline{font:400 17px/1.45 var(--serif);margin:0 0 var(--s4)}
+.btn{font:500 15px/1 var(--sans);padding:14px 18px;min-height:44px;border:1px solid var(--ink);background:var(--ink);color:var(--ground);cursor:pointer;border-radius:2px}
+.btn.secondary{background:transparent;color:var(--ink)}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.btn:hover{background:#26314B}.btn.secondary:hover,.btn.quiet:hover{background:rgba(21,32,58,.06)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center}
+
+/* specimens & swatches */
+.spec{display:grid;grid-template-columns:140px 1fr;gap:var(--s2) var(--s5);align-items:baseline;border-top:1px solid var(--rule);padding:var(--s3) 0}
+.spec .k{font:500 13px/1.3 var(--sans);color:var(--muted)}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--s4)}
+.sw div{border-top:1px solid var(--rule);padding-top:var(--s2);font:400 13px/1.4 var(--sans)}
+.sw i{display:block;height:56px;border:1px solid rgba(21,32,58,.12);margin-bottom:var(--s2)}
+.sw b{display:block;font-weight:600}
+.alert{font:400 15px/1.45 var(--sans);padding:var(--s3) var(--s4);border-top:2px solid currentColor;background:var(--surface);margin:0 0 var(--s3)}
+.alert.err{color:var(--error)}.alert.warn{color:var(--warning)}.alert.ok{color:var(--verified)}
+.alert span{color:var(--ink)}
+.field label{display:block;font:500 14px/1.3 var(--sans);margin-bottom:var(--s1)}
+.field input{font:400 16px/1.3 var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--control);padding:12px;width:100%;max-width:360px}
+.field .hint{font:400 13px/1.4 var(--sans);color:var(--muted);margin-top:var(--s1)}
+.field.bad input{border-color:var(--error)}
+.field.bad .hint{color:var(--error)}
+.note{font:400 13px/1.5 var(--sans);color:var(--muted);max-width:80ch}
+@media (prefers-reduced-motion:no-preference){.transcript .now,.para.flash{transition:background-color 150ms cubic-bezier(.16,1,.3,1)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1 class="page">LexBrief</h1>
+  <p class="lede">Design system preview: a certified copy, set as an Indian law report on cool bond paper. Green means a human checked it. Everything below uses the real tokens on the text of <i>Justice K.S. Puttaswamy (Retd.) v. Union of India</i>, (2017) 10 SCC 1.</p>
+</header>
+
+<h2 class="sec">The judgment page on a phone (375 px) and at a desk</h2>
+<div class="stack" style="display:grid;gap:var(--s6)">
+  <div>
+    <div class="phone" role="region" aria-label="Phone preview">
+      <div class="scroll">
+        <div class="runhead"><span class="cit">(2017) 10 SCC 1</span><span>Supreme Court of India</span></div>
+        <div class="title">Justice K.S. Puttaswamy (Retd.) v. Union of India</div>
+        <div class="meta"><button aria-expanded="false">Nine-judge bench ▸</button> · <time class="tnum" datetime="2017-08-24">24 Aug 2017</time></div>
+        <div class="stamp">Verified by a legal reviewer · <span class="tnum">3 Jan 2027</span></div>
+        <div class="play">
+          <button class="pbtn" aria-label="Play 2-minute brief"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.5z" fill="currentColor"/></svg></button>
+          <div class="plabel">Play 2-min brief<small>0:47 / 2:06</small><div class="track"><i></i></div></div>
+          <select class="speed" aria-label="Playback speed"><option>1x</option><option>1.25x</option><option>1.5x</option><option>2x</option></select>
+        </div>
+        <p class="held"><span class="sidehead" style="display:inline;margin:0">Held: </span>Privacy is a fundamental right, protected by Article 21 and the freedoms in Part III.</p>
+        <p class="transcript">The bench was asked whether two older decisions still stood. <span class="now">It held that privacy is protected as an intrinsic part of life and personal liberty under Article 21.</span> Both earlier rulings were overruled on this point.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Case sections">
+        <button role="tab" aria-selected="true">Brief</button><button role="tab" aria-selected="false">Judgment</button><button role="tab" aria-selected="false">Cited</button><button role="tab" aria-selected="false">Ask</button>
+      </div>
+      <div class="bar">
+        <div class="mini"><button class="pbtn" aria-label="Pause"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 3h3.5v12H4zM10.5 3H14v12h-3.5z" fill="currentColor"/></svg></button><small>0:47 · 1x</small></div>
+        <button>Save</button><button>Note</button><button>Cite</button><button>Share</button>
+      </div>
+    </div>
+    <p class="caption">First screen: running head, title, bench collapsed, the stamp, Play and the holding. The mini-player and actions share one bottom bar while audio plays.</p>
+  </div>
+
+  <div>
+    <div class="desk" role="region" aria-label="Desktop preview">
+      <div class="runhead"><span class="cit">(2017) 10 SCC 1 · AIR 2017 SC 4161</span><span>Supreme Court of India · Writ Petition (Civil) No. 494 of 2012</span></div>
+      <div class="cols">
+        <div>
+          <div class="title" style="font-size:32px">Justice K.S. Puttaswamy (Retd.) v. Union of India</div>
+          <p class="before"><b>BEFORE:</b> J.S. Khehar, CJI, J. Chelameswar, S.A. Bobde, R.K. Agrawal, R.F. Nariman, A.M. Sapre, D.Y. Chandrachud, Sanjay Kishan Kaul and S. Abdul Nazeer, JJ. · Decided <time class="tnum" datetime="2017-08-24">24 August 2017</time></p>
+          <div class="stamp">Verified by a legal reviewer · <span class="tnum">3 Jan 2027</span></div>
+          <div class="brief">
+            <section><div class="sidehead">Facts</div><p>Petitions challenging the Aadhaar scheme argued that it violated a right to privacy. The Union relied on <i>M.P. Sharma</i> (eight judges, 1954) and <i>Kharak Singh</i> (six judges, 1962), which had said the Constitution protects no such right. The question was referred to a bench of nine.</p></section>
+            <section><div class="sidehead">Issue</div><p>Is the right to privacy guaranteed by Part III of the Constitution?</p></section>
+            <section><div class="sidehead">Held</div>
+              <p class="para key"><span class="n">i</span>The decision in <i>M.P. Sharma</i>, which holds that the right to privacy is not protected by the Constitution, stands over-ruled.</p>
+              <p class="para"><span class="n">ii</span>The decision in <i>Kharak Singh</i>, to the extent that it holds that the right to privacy is not protected by the Constitution, stands over-ruled.</p>
+              <p class="para key"><span class="n">iii</span>The right to privacy is protected as an intrinsic part of the right to life and personal liberty under Article 21 and as a part of the freedoms guaranteed by Part III of the Constitution.</p>
+            </section>
+            <section><div class="sidehead">Ratio</div><p>Privacy flows from life, liberty and dignity. It is not absolute: an intrusion must rest on a law, pursue a legitimate aim and be proportionate to it.</p></section>
+            <section><div class="sidehead">Obiter</div><p>Chandrachud J. described the majority opinions in <i>ADM Jabalpur</i> (1976) as seriously flawed.</p></section>
+          </div>
+        </div>
+        <aside class="margin" aria-label="Actions and Ask">
+          <div class="row"><button class="btn">Cite</button><button class="btn secondary">Save</button><button class="btn quiet">Note</button></div>
+          <h3>Ask this case</h3>
+          <div class="ask">
+            <label for="q">Your question</label>
+            <textarea id="q">Is the right to privacy absolute?</textarea>
+          </div>
+          <div class="answer" aria-live="polite">
+            <p><a class="pin" href="#">Held iii</a>No. The Court recognised privacy as part of life and liberty under Article 21.</p>
+            <p><a class="pin" href="#">Ratio</a>Any intrusion must rest on a law, serve a legitimate aim and be proportionate.</p>
+            <div class="dropped">1 point left out: no supporting paragraph found.</div>
+          </div>
+        </aside>
+      </div>
+    </div>
+    <p class="caption">At a desk: the full BEFORE line, a 68-character reading column and a margin column for actions and Ask. Answers carry their pinpoint in the margin in green, because a validated citation is something checked.</p>
+  </div>
+</div>
+
+<h2 class="sec">Constitutional Law, as a casebook (track page)</h2>
+<ol class="casebook" style="max-width:720px">
+  <li><a href="#"><span class="no">1</span><span class="t">Kesavananda Bharati v. State of Kerala</span><span class="r">2:10 · <span class="done">✓</span></span><span class="h">(1973) 4 SCC 225 · Parliament may amend the Constitution but not its basic structure.</span></a></li>
+  <li><a href="#"><span class="no">2</span><span class="t">Maneka Gandhi v. Union of India</span><span class="r">1:58</span><span class="h">(1978) 1 SCC 248 · Procedure under Article 21 must be fair, just and reasonable.</span></a></li>
+  <li><a href="#"><span class="no">3</span><span class="t">Minerva Mills v. Union of India</span><span class="r">2:02</span><span class="h">(1980) 3 SCC 625 · The limited power to amend is itself part of the basic structure.</span></a></li>
+  <li><a href="#"><span class="no">4</span><span class="t">Indra Sawhney v. Union of India</span><span class="r">2:14</span><span class="h">1992 Supp (3) SCC 217 · OBC reservation upheld, with a 50% ceiling and the creamy layer excluded.</span></a></li>
+  <li><a href="#"><span class="no">5</span><span class="t">S.R. Bommai v. Union of India</span><span class="r">2:06</span><span class="h">(1994) 3 SCC 1 · A proclamation under Article 356 is open to judicial review.</span></a></li>
+  <li><a href="#"><span class="no">6</span><span class="t">Justice K.S. Puttaswamy (Retd.) v. Union of India</span><span class="r">2:06</span><span class="h">(2017) 10 SCC 1 · Privacy is a fundamental right under Article 21 and Part III.</span></a></li>
+</ol>
+<p class="caption">Numbered rows, hairlines, no cards. The tick appears when a case is finished (listened, brief read, a key paragraph opened). Track order is a placeholder until you set it.</p>
+
+<h2 class="sec">Components</h2>
+<div class="grid2">
+  <div>
+    <div class="sheet" role="dialog" aria-label="Cite this case">
+      <h4>Cite this case</h4>
+      <p class="citeline">Justice K.S. Puttaswamy (Retd.) v. Union of India, (2017) 10 SCC 1</p>
+      <div class="row"><button class="btn">Copy citation</button><button class="btn secondary">Copy with ¶ pinpoint</button></div>
+    </div>
+    <p class="caption">Bottom sheet: Cite. After a tap the button reads "Copied" for 2 seconds.</p>
+    <div style="margin-top:var(--s5)">
+      <div class="stamp">Verified by a legal reviewer · <span class="tnum">3 Jan 2027</span></div><br>
+      <div class="stamp draft">AI draft · not yet reviewed</div>
+      <p class="caption">The stamp is not a link and is never in a link style. Dashed means no human has checked it yet.</p>
+    </div>
+  </div>
+  <div>
+    <div class="tabs" role="tablist" aria-label="Example tabs" style="max-width:375px"><button role="tab" aria-selected="false">Brief</button><button role="tab" aria-selected="true">Judgment</button><button role="tab" aria-selected="false">Cited</button><button role="tab" aria-selected="false">Ask</button></div>
+    <a class="backpill" href="#">← Back to brief</a>
+    <p class="para key" style="max-width:62ch"><span class="n">iii</span>The right to privacy is protected as an intrinsic part of the right to life and personal liberty under Article 21 and as a part of the freedoms guaranteed by Part III of the Constitution.</p>
+    <p class="caption">Key-paragraph mark: number in green and a 2px margin bar on a quiet tint, the same in the brief, judgment, transcript and Ask. The jump from the brief tints it for 1.2 s and shows "Back to brief".</p>
+    <p style="max-width:62ch;margin-top:var(--s5)">Masked names read as court role labels: the statement of <span class="masked">the prosecutrix</span> was recorded before the magistrate.</p>
+    <p class="caption">Names withheld as required by law appear in small caps, with one explanatory line under the running head.</p>
+  </div>
+</div>
+
+<h2 class="sec">States and controls</h2>
+<div class="grid2">
+  <div>
+    <div class="alert err"><span>Not saved. Try again.</span></div>
+    <div class="alert warn"><span>Offline: audio paused at 1:12. Resumes when you're back online.</span></div>
+    <div class="alert ok"><span>Thanks. A legal reviewer will check this.</span></div>
+    <div class="row" style="margin-top:var(--s4)"><button class="btn">Copy citation</button><button class="btn secondary">Save</button><button class="btn quiet">Report an error</button><button class="btn" disabled>Sending…</button></div>
+  </div>
+  <div>
+    <div class="field"><label for="s">Search cases or a citation</label><input id="s" value="(1980) 2 SCC 591"><div class="hint">Try a case name, a topic or a citation such as (2017) 10 SCC 1.</div></div>
+    <p style="margin:var(--s4) 0 0;max-width:52ch">LexBrief doesn't have (1980) 2 SCC 591 yet. We cover 25 Constitutional Law cases from the Supreme Court. <a href="#">Request this case</a></p>
+    <div class="field bad" style="margin-top:var(--s5)"><label for="e">Email</label><input id="e" value="student@"><div class="hint">That email looks incomplete.</div></div>
+  </div>
+</div>
+
+<h2 class="sec">Type</h2>
+<div class="spec"><span class="k">Case title · Literata 600, opsz 36 · 26 px phone / 32 px desk</span><span style="font:600 26px/1.2 var(--serif);font-variation-settings:'opsz' 36">Justice K.S. Puttaswamy (Retd.) v. Union of India</span></div>
+<div class="spec"><span class="k">Reading text · Literata 400 · 18 px / 1.55</span><span>The right to privacy is protected as an intrinsic part of the right to life and personal liberty under Article 21.</span></div>
+<div class="spec"><span class="k">Side-head · Hind 600 · 15 px</span><span class="sidehead" style="margin:0">Held · Ratio · Obiter</span></div>
+<div class="spec"><span class="k">Apparatus · Hind 400/500 · 13–15 px, tabular figures</span><span class="sans" style="font-size:15px"><b style="font-weight:600">BEFORE:</b> J.S. Khehar, CJI … S. Abdul Nazeer, JJ. · <span class="tnum">24.08.2017</span> · ¶ 1234567890</span></div>
+<div class="spec"><span class="k">Hindi (later) · Noto Serif Devanagari</span><span lang="hi">निजता का अधिकार अनुच्छेद 21 के अंतर्गत एक मौलिक अधिकार है।</span></div>
+<div class="spec"><span class="k">Tamil (later) · Noto Serif Tamil</span><span lang="ta">தனியுரிமை என்பது அடிப்படை உரிமை.</span></div>
+<div class="spec"><span class="k">Interface in Hindi · Hind</span><span class="sans" lang="hi">सहेजें · नोट · उद्धृत करें · साझा करें</span></div>
+
+<h2 class="sec">Colour (contrast on the ground #F2F4F1)</h2>
+<div class="sw">
+  <div><i style="background:#F2F4F1"></i><b>ground</b>#F2F4F1</div>
+  <div><i style="background:#FAFBF9"></i><b>surface</b>#FAFBF9 · sheets, bar</div>
+  <div><i style="background:#15203A"></i><b>ink</b>#15203A · 14.6:1</div>
+  <div><i style="background:#4B5467"></i><b>muted</b>#4B5467 · 6.9:1</div>
+  <div><i style="background:#1D5A43"></i><b>verified</b>#1D5A43 · 7.3:1 · human-checked only</div>
+  <div><i style="background:#E2EBE4"></i><b>key-tint</b>#E2EBE4 · ink 13.7:1</div>
+  <div><i style="background:#E6EE8C"></i><b>highlight</b>#E6EE8C · ink 13.1:1</div>
+  <div><i style="background:#5A4A2E"></i><b>visited</b>#5A4A2E · 7.7:1</div>
+  <div><i style="background:#9A2B1E"></i><b>error</b>#9A2B1E · 6.9:1</div>
+  <div><i style="background:#7A5200"></i><b>warning</b>#7A5200 · 6.3:1</div>
+  <div><i style="background:#B9C2BC"></i><b>rule</b>#B9C2BC · hairlines only</div>
+  <div><i style="background:#7E8983"></i><b>control</b>#7E8983 · field borders, 3.3:1</div>
+</div>
+
+<h2 class="sec">Notes</h2>
+<p class="note">Light only: dark mode is deferred until after 29 January (D11), so there is no theme toggle. The Held text quotes the Order of the Court; the roman numerals stand in for paragraph numbers until the imported judgment is checked. The reviewer's name appears on the stamp only with their written consent. Audio times and the track order are placeholders.</p>
+</div>
+</body>
+</html>

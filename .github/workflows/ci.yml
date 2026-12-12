@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: lexbrief
+          POSTGRES_PASSWORD: lexbrief
+          POSTGRES_DB: lexbrief
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U lexbrief"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgres://lexbrief:lexbrief@localhost:5432/lexbrief
+      PAYLOAD_SECRET: ci-only-secret-not-used-anywhere-else
+      NEXT_PUBLIC_SERVER_URL: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      # Order from the eng review: migrations first, on an empty database,
+      # then tests against the migrated schema, then the build.
+      - run: npm run migrate
+      - run: npm run test:int
+      - run: npm run build
+      - name: Smoke test the built app
+        run: |
+          cp -r .next/static .next/standalone/.next/static
+          node .next/standalone/server.js > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs http://localhost:3000/health && break; sleep 2; done
+          curl -fsS http://localhost:3000/health
+          curl -fsS -o /dev/null -w "admin %{http_code}\n" -L http://localhost:3000/admin
+          curl -fsS -o /dev/null -w "api %{http_code}\n" http://localhost:3000/api/staff/me
+          curl -fsS -o /dev/null -w "home %{http_code}\n" http://localhost:3000/
+      - name: Server log on failure
+        if: failure()
+        run: cat server.log || true
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          CI: 'true'

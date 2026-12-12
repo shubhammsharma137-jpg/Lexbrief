@@ -1,0 +1,97 @@
+/* Tokens from DESIGN.md. Change DESIGN.md first, then mirror the value here. */
+:root {
+  --ground: #f2f4f1;
+  --surface: #fafbf9;
+  --ink: #15203a;
+  --muted: #4b5467;
+  --verified: #1d5a43;
+  --key-tint: #e2ebe4;
+  --highlight: #e6ee8c;
+  --link-visited: #5a4a2e;
+  --error: #9a2b1e;
+  --warning: #7a5200;
+  --rule: #b9c2bc;
+  --control: #7e8983;
+
+  --serif: var(--font-serif), 'Noto Serif Devanagari', 'Noto Serif Tamil', Georgia, serif;
+  --sans: var(--font-sans), 'Hind Madurai', sans-serif;
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 48px;
+  --gutter: 28px;
+  --phone-margin: 20px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--ground);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font: 400 18px/1.55 var(--serif);
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  font-optical-sizing: auto;
+}
+
+::selection {
+  background: var(--highlight);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--verified);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:visited {
+  color: var(--link-visited);
+}
+
+.holding {
+  max-width: 68ch;
+  margin: 0 auto;
+  padding: var(--space-xl) var(--phone-margin) var(--space-3xl);
+}
+
+.holding .runhead {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--rule);
+  font: 500 13px/1 var(--sans);
+  color: var(--muted);
+}
+
+.holding h1 {
+  font: 600 26px/1.2 var(--serif);
+  font-variation-settings: 'opsz' 36;
+  margin: var(--space-xl) 0 var(--space-md);
+}
+
+@media (min-width: 1024px) {
+  .holding h1 {
+    font-size: 32px;
+    line-height: 1.15;
+  }
+}
