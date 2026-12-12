@@ -5,7 +5,9 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
+import { FetchRuns } from './collections/FetchRuns'
 import { Media } from './collections/Media'
+import { fetchNewJudgments } from './lib/import/fetch-new'
 import { Staff } from './collections/Staff'
 import { AudioBriefs, Briefs, ErrorReports } from './collections/content/Briefs'
 import { Judgments, Opinions, Paragraphs } from './collections/content/Judgments'
@@ -46,6 +48,7 @@ export default buildConfig({
     AudioBriefs,
     Tracks,
     ErrorReports,
+    FetchRuns,
     Courts,
     Judges,
     Subjects,
@@ -54,6 +57,27 @@ export default buildConfig({
     Media,
   ],
   editor: lexicalEditor(),
+  jobs: {
+    // The daily Supreme Court fetch (D1). 01:30 UTC is 07:00 in India. Only the server
+    // with ENABLE_DAILY_FETCH=true runs the queue, so dev servers and tests never fetch.
+    tasks: [
+      {
+        slug: 'fetchNewJudgments',
+        schedule: [{ cron: '30 1 * * *', queue: 'daily' }],
+        retries: 1,
+        outputSchema: [
+          { name: 'imported', type: 'number' },
+          { name: 'failed', type: 'number' },
+        ],
+        handler: async ({ req }) => {
+          const r = await fetchNewJudgments(req.payload)
+          return { output: { imported: r.imported.length, failed: r.failed.length } }
+        },
+      },
+    ],
+    autoRun: [{ cron: '0 * * * *', queue: 'daily' }],
+    shouldAutoRun: () => process.env.ENABLE_DAILY_FETCH === 'true',
+  },
   // Some judgment paragraphs are very long (Puttaswamy, Chandrachud J., para 134 runs
   // to ~115,000 characters of comparative law), well past the 40,000 default.
   defaultMaxTextLength: 500_000,

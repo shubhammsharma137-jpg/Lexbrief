@@ -41,9 +41,20 @@ The library (saved cases and notes against paragraphs) is in `src/lib/library`. 
 
 Signed-in readers are asked once, in a band under the header (not a modal), whether LexBrief may record usage events: visit start, brief opened, paragraph jumped to, audio progress, end of brief reached. Without a yes nothing is written: `recordEvent` in `src/lib/events` inserts through a `SELECT` on the reader's consent row. Readers can turn events off in `/library`, which also deletes what was recorded. Events go to LexBrief's own Postgres and nowhere else. The notice is at `/privacy`; bump `NOTICE_VERSION` to ask again after a material change.
 
+## Daily fetch
+
+Every morning at 07:00 IST (01:30 UTC) a Payload job lists the AWS mirror for judgments added in the last 14 days, imports up to 20 that LexBrief does not have, and logs the run in **Review → Fetch runs**. Everything it imports is **hidden** with an "Ingested" brief. Nothing is published, and nothing is AI-drafted: drafting only happens when a reviewer asks for it (eng review D10).
+
+- The job queue runs only where `ENABLE_DAILY_FETCH=true`, so set it on the one production server and nowhere else. Dev servers and tests never fetch.
+- `npm run fetch:new` runs the fetch once by hand.
+- A judgment that is already published is never re-imported, because its paragraph text is frozen once readers can cite it (OV-10). Hide it first if it really needs re-parsing.
+- `tests/int/fetch-new.int.spec.ts` runs the selection, limit, logging and no-draft rules offline with a stubbed mirror.
+
 ## Review queue
 
 **`/admin/review-queue`** (admin nav, staff only) is the reviewer's worklist, oldest first:
+
+The top of the queue shows the last daily fetch.
 
 1. **Waiting to be published.** Imported cases are still hidden. Each row shows its brief status, the import notes (paragraph-number gaps, LexBrief-numbered paragraphs) and any sensitive-case flag.
 2. **Briefs not yet verified** on published cases.

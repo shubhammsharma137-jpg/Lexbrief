@@ -93,3 +93,14 @@ describe('reports without paragraph numbers', () => {
     for (const o of r.opinions) expect(o.paragraphs[0].number).toBe(1)
   })
 })
+
+describe('parseMetadata: "In re" matters', () => {
+  it('reads a title with no respondent and keeps masked names masked', () => {
+    const html = `<button><font size='4'> <strong>IN RE: XXX, A JUDICIAL OFFICER IN THE DISTRICT JUDGE CADRE OF RAJASTHAN JUDICIAL SERVICES<span class='fst-italic'> versus </span>. </strong>- <span class='escrText'>[2026] 11 S.C.R. 285</span><span class='ncDisplay'>2026 INSC 1188</span></button></font><br><strong>Coram : SANDEEP MEHTA<sup>*</sup>, DEVENDRA KUMAR UPADHYAYA</strong><br> Issue for Consideration Issue arose as regards the Judicial Officer. <strong><span> Decision Date :</span><font color='green'> 02-11-2026</font></strong>`
+    const m = parseMetadata(html)
+    expect(m.title).toBe('In re XXX, A Judicial Officer in the District Judge Cadre of Rajasthan Judicial Services')
+    expect(m.decisionDate).toBe('2026-11-02')
+    expect(m.coram).toEqual(['Sandeep Mehta', 'Devendra Kumar Upadhyaya'])
+    expect(m.neutralCitation).toBe('2026 INSC 1188')
+  })
+})

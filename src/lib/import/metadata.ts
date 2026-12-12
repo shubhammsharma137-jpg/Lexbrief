@@ -37,16 +37,20 @@ export function titleCaseName(raw: string): string {
     .toLowerCase()
     .replace(/(^|[\s.'(-])([a-z])/g, (_, sep: string, ch: string) => sep + ch.toUpperCase())
     .replace(/\s+/g, ' ')
+    .replace(/\bXxx\b/g, 'XXX') // masked names stay masked
     .replace(/\b(Of|And|The|In|For)\b/g, (w, _m, offset: number) => (offset === 0 ? w : w.toLowerCase()))
 }
 
 export function parseMetadata(rawHtml: string): ScMetadata {
   const text = htmlToText(rawHtml)
   // The useful part follows the long court disclaimer.
-  const m = /([A-Z][A-Z0-9 .,'()&-]+?)\s+versus\s+([A-Z][A-Z0-9 .,'()&-]+?)\s+-\s+(\[\d{4}\]\s*\d+\s*S\.C\.R\.\s*\d+)?\s*(\d{4}\s*INSC\s*\d+)?\s*Coram\s*:\s*(.+?)\s+(?=[A-Z][a-z])/.exec(
+  const m = /([A-Z][A-Z0-9 .,'()&:-]+?)\s+versus\s+([A-Z][A-Z0-9 .,'()&:-]+?|\.)\s+-\s+(\[\d{4}\]\s*\d+\s*S\.C\.R\.\s*\d+)?\s*(\d{4}\s*INSC\s*\d+)?\s*Coram\s*:\s*(.+?)\s+(?=[A-Z][a-z])/.exec(
     text,
   )
-  const title = m ? `${titleCaseName(m[1]).replace(/,?\s*And Anr\.?$/i, '')} v. ${titleCaseName(m[2]).replace(/\s*And Ors\.?$/i, '')}` : ''
+  // "In re" matters have no respondent: the report prints "versus .".
+  const petitioner = m ? titleCaseName(m[1]).replace(/,?\s*And Anr\.?$/i, '').replace(/^In Re\s*:?\s*/i, 'In re ') : ''
+  const respondent = m && m[2] !== '.' ? titleCaseName(m[2]).replace(/\s*And Ors\.?$/i, '') : ''
+  const title = respondent ? `${petitioner} v. ${respondent}` : petitioner
   const coram = m
     ? m[5]
         .split(',')

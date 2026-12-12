@@ -26,11 +26,13 @@ export async function ReviewQueue({ initPageResult, params, searchParams }: Admi
   const payload = req.payload
   const as = { req, overrideAccess: false, depth: 0 } as const
 
-  const [hidden, briefs, reports] = await Promise.all([
+  const [hidden, briefs, reports, runs] = await Promise.all([
     payload.find({ collection: 'judgments', where: { visibility: { equals: 'hidden' } }, sort: 'createdAt', limit: 100, ...as }),
     payload.find({ collection: 'briefs', where: { status: { not_in: ['verified'] } }, sort: 'updatedAt', limit: 200, ...as }),
     payload.find({ collection: 'error-reports', where: { resolved: { not_equals: true } }, sort: 'createdAt', limit: 100, ...as }),
+    payload.find({ collection: 'fetch-runs', sort: '-startedAt', limit: 1, ...as }),
   ])
+  const lastRun = runs.docs[0]
 
   const briefByJudgment = new Map<number, Brief>()
   for (const b of briefs.docs) briefByJudgment.set(typeof b.judgment === 'object' ? b.judgment.id : b.judgment, b)
@@ -60,6 +62,16 @@ export async function ReviewQueue({ initPageResult, params, searchParams }: Admi
         <p style={muted}>
           Nothing reaches readers until a reviewer publishes it. AI drafting is{' '}
           {drafting ? 'on: open a brief and choose Draft' : 'off until ANTHROPIC_API_KEY is set'}.
+        </p>
+        <p style={muted}>
+          Daily fetch:{' '}
+          {lastRun ? (
+            <Link href={`/admin/collections/fetch-runs/${lastRun.id}`}>
+              {lastRun.summary} ({new Date(lastRun.startedAt).toISOString().slice(0, 16).replace('T', ' ')} UTC)
+            </Link>
+          ) : (
+            'has not run yet'
+          )}
         </p>
 
         <section aria-labelledby="q-hidden" style={{ marginTop: 32 }}>
