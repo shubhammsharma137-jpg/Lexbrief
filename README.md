@@ -2,7 +2,7 @@
 
 Supreme Court of India judgments for law students: a two-minute audio brief, a structured brief checked by a legal reviewer, and the full text of the judgment.
 
-Next.js 16 with Payload 3 embedded, on Postgres 17 with pgvector. Read [DESIGN.md](DESIGN.md) before any UI work.
+Next.js 16 with Payload 3 embedded, on Postgres 17 with pgvector. Read [DESIGN.md](DESIGN.md) before any UI work. The look: warm paper, white panels, an oxblood accent for actions, a near-black frame, sans-serif type only (Hind for headings and apparatus, Noto Sans for reading), and green only where a legal reviewer has checked something.
 
 ## Run it locally
 
@@ -47,6 +47,8 @@ Commit the generated `src/migrations/*.ts` and `*.json` files.
 ```sh
 npm run test:int    # Vitest against the local database
 npm run test:e2e    # Playwright; starts its own dev server on port 3100
+# If a dev server is already running (Next allows one per folder), reuse it:
+# E2E_PORT=3001 npm run test:e2e
 ```
 
 CI (`.github/workflows/ci.yml`) runs lint, type checks, migrations on an empty database, integration tests, the production build, a smoke test of `/health`, `/admin` and `/api`, then the browser tests.

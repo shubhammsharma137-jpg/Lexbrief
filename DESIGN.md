@@ -1,49 +1,55 @@
 ---
 # gstack: design-md-format=spec
 name: LexBrief
-description: A certified copy on cool bond paper. Indian law-report apparatus, blue-black ink, and green only where a human has checked.
+description: A senior chambers' brief. Warm paper, oxblood ink for action, near-black for authority, sans-serif throughout, and green only where a human has checked.
 colors:
-  ground: "#F2F4F1"
-  surface: "#FAFBF9"
-  text: "#15203A"
-  text-muted: "#4B5467"
+  ground: "#F7F5F1"
+  surface: "#FFFFFF"
+  text: "#1B1414"
+  text-body: "#3F3A3A"
+  text-muted: "#625B59"
+  primary: "#7D0F17"
+  primary-hover: "#5E0B11"
+  on-primary: "#FFFFFF"
+  dark: "#140707"
+  on-dark: "#F7F5F1"
+  on-dark-muted: "#C9BFBC"
   verified: "#1D5A43"
   on-verified: "#FFFFFF"
-  key-tint: "#E2EBE4"
-  highlight: "#E6EE8C"
-  link-visited: "#5A4A2E"
-  error: "#9A2B1E"
+  key-tint: "#F6E9E6"
+  highlight: "#F4E3A1"
+  link-visited: "#5A2A2E"
+  error: "#A4161A"
   warning: "#7A5200"
   success: "#1D5A43"
-  rule: "#B9C2BC"
-  control: "#7E8983"
-  primary: "#15203A"
-  on-primary: "#F2F4F1"
-  primary-hover: "#26314B"
+  rule: "#E2DCD4"
+  control: "#8A837E"
 typography:
   display:
-    fontFamily: Literata
+    fontFamily: Hind
     fontWeight: 600
-    fontSize: 26px
-    lineHeight: 1.2
-    fontVariation: "opsz 36"
-  display-desktop:
-    fontFamily: Literata
-    fontWeight: 600
-    fontSize: 32px
+    fontSize: 28px
     lineHeight: 1.15
-    fontVariation: "opsz 48"
+  display-desktop:
+    fontFamily: Hind
+    fontWeight: 600
+    fontSize: 40px
+    lineHeight: 1.1
+  heading:
+    fontFamily: Hind
+    fontWeight: 600
+    fontSize: 20px
+    lineHeight: 1.25
   body:
-    fontFamily: Literata
+    fontFamily: Noto Sans
     fontWeight: 400
-    fontSize: 18px
-    lineHeight: 1.55
-    fontFeature: onum
+    fontSize: 17px
+    lineHeight: 1.6
   body-indic:
-    fontFamily: Noto Serif Devanagari, Noto Serif Tamil
+    fontFamily: Noto Sans Devanagari, Noto Sans Tamil
     fontWeight: 400
-    fontSize: 18px
-    lineHeight: 1.7
+    fontSize: 17px
+    lineHeight: 1.75
   sidehead:
     fontFamily: Hind
     fontWeight: 600
@@ -55,6 +61,13 @@ typography:
     fontSize: 15px
     lineHeight: 1.45
     fontFeature: tnum
+  eyebrow:
+    fontFamily: Hind
+    fontWeight: 600
+    fontSize: 12px
+    lineHeight: 1.3
+    letterSpacing: 0.12em
+    textTransform: uppercase
   label:
     fontFamily: Hind
     fontWeight: 500
@@ -62,9 +75,9 @@ typography:
     lineHeight: 1.3
     fontFeature: tnum
   ui:
-    fontFamily: Hind, Hind Madurai
-    fontWeight: 500
-    fontSize: 15px
+    fontFamily: Hind
+    fontWeight: 600
+    fontSize: 14px
     lineHeight: 1
 rounded:
   none: 0px
@@ -78,24 +91,36 @@ spacing:
   xl: 24px
   2xl: 32px
   3xl: 48px
+  4xl: 72px
   gutter: 28px
   phone-margin: 20px
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.none}"
     minHeight: 44px
   button-primary-hover:
     backgroundColor: "{colors.primary-hover}"
   button-secondary:
     borderColor: "{colors.text}"
     textColor: "{colors.text}"
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.none}"
   input:
     backgroundColor: "{colors.surface}"
-    borderColor: "{colors.control}"
+    borderColor: "{colors.rule}"
+    focusBorderColor: "{colors.control}"
     rounded: "{rounded.none}"
+  panel:
+    backgroundColor: "{colors.surface}"
+    borderColor: "{colors.rule}"
+    rounded: "{rounded.none}"
+  topbar:
+    backgroundColor: "{colors.dark}"
+    textColor: "{colors.on-dark}"
+  footer:
+    backgroundColor: "{colors.dark}"
+    textColor: "{colors.on-dark-muted}"
   stamp-verified:
     borderColor: "{colors.verified}"
     textColor: "{colors.verified}"
@@ -107,7 +132,7 @@ components:
     borderStyle: dashed
   key-paragraph:
     backgroundColor: "{colors.key-tint}"
-    barColor: "{colors.verified}"
+    barColor: "{colors.primary}"
     barWidth: 2px
   transcript-now:
     backgroundColor: "{colors.highlight}"
@@ -117,13 +142,13 @@ components:
     minHeight: 52px
   tab-selected:
     textColor: "{colors.text}"
-    borderColor: "{colors.text}"
+    borderColor: "{colors.primary}"
   sheet:
     backgroundColor: "{colors.surface}"
-    borderTopColor: "{colors.text}"
+    borderTopColor: "{colors.primary}"
   play-button:
-    backgroundColor: "{colors.text}"
-    textColor: "{colors.ground}"
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
     rounded: "{rounded.full}"
 ---
 
@@ -131,89 +156,81 @@ components:
 
 ## Overview
 
-**Creative North Star:** a certified copy. LexBrief reads like an Indian law report on cool bond paper: the citation runs along the head, the bench is listed after "BEFORE:", and Held, Ratio and Obiter are set as side-heads. The one colour on the page appears only where a person has checked something.
-**Product context:** a mobile-first study tool for 3rd-year Indian law students preparing for moots and exams, built on Supreme Court judgments. Comparable products are Indian Kanoon, SCC Online, Manupatra and LiveLaw. All of them put tool chrome before the text on phones and use blue or red branding.
-**Mode per surface:** judgment page, track and library are Read. Search, Ask, sign-in and the bottom bar are Operate inside a Read page. There are no Persuade surfaces in the first release (no landing page).
-**Reference sites:** https://indiankanoon.org/doc/91938676/, https://www.livelaw.in, https://www.scconline.com (seen 2026-12-12).
+**Creative North Star:** a senior chambers' brief. The page is warm paper with white working panels, near-black type with real authority, and one deep oxblood that marks every action a student can take. The Indian law-report apparatus stays: the citation runs along the head, the bench is listed after "BEFORE:", and Held, Ratio and Obiter are side-heads.
+**Product context:** a mobile-first study tool for 3rd-year Indian law students preparing for moots and exams, built on Supreme Court judgments.
+**Mode per surface:** judgment page, track and library are Read. Home, search, Ask, sign-in and the bottom bar are Operate.
+**Palette reference:** the Oathmere law-firm template (ThemeForest preview), taken from a screenshot the owner supplied on 2026-12-12: oxblood buttons, near-black top bar and footer, warm off-white ground, white form panels, grey body text. Only the colours are borrowed. Layout, imagery and copy are LexBrief's own.
+**Decision log:** 2026-12-12, the owner replaced the serif typography with sans-serif only and replaced the blue-black and cool-paper palette with the oxblood palette above. This supersedes the earlier "no crimson, no cream" rule.
 **Key characteristics:**
 - On a phone, the first screen shows the running head, the case title, the stamp, Play and the holding. No chrome comes before the text.
-- Rules and hairlines instead of boxes and cards. No shadows.
-- A serif for reading and an Indian-foundry sans for the apparatus.
-- Green is rare, and it always means "a human checked this".
+- Hairlines and white panels on warm paper. No shadows, no gradients, no rounded cards.
+- Sans-serif only: Hind for headings and apparatus, Noto Sans for reading text.
+- Oxblood means "you can act here". Green means "a human checked this". Nothing else gets colour.
 - The memorable thing is "I can trust this", so every decision is judged against that.
 
 ## Colors
 
-**Strategy:** Restrained. `{colors.text}` (blue-black, like fountain-pen ink) carries all text, links and primary buttons. `{colors.verified}` (court-file green) is reserved for things a human has checked: the verification stamp, the key-paragraph mark and bar, and validated ¶ pinpoints in Ask answers. Never use it for links, decoration or generic success styling outside those meanings.
-**Light or dark:** light. Students read on trains in daylight and at desks in the evening. Dark mode is deferred until after 29 January 2027 (D11). When it comes, keep the meaning of green and set the grounds from blue-black, not pure black.
-Links are underlined ink (`{colors.text}`, 1px underline, 3px offset). Visited links use `{colors.link-visited}`. `{colors.highlight}` (a highlighter yellow-green) is only for the sentence being spoken and for text selection. `{colors.key-tint}` sits behind key paragraphs. `{colors.rule}` is for hairlines only; field borders use `{colors.control}` (3.3:1). Measured contrast on `{colors.ground}`: text 14.6:1, muted 6.9:1, verified 7.3:1, error 6.9:1, warning 6.3:1; text on highlight 13.1:1, text on key-tint 13.7:1.
+**Strategy:** Restrained, two meanings.
+- `{colors.primary}` (oxblood) is for actions and wayfinding: primary buttons, the play button, the selected-tab underline, the key-paragraph bar, the sheet's top rule, and the small uppercase eyebrow above a section heading.
+- `{colors.verified}` (court-file green) is reserved for things a human has checked: the verification stamp and validated ¶ pinpoints in Ask answers. Never use it for decoration.
+- `{colors.dark}` (warm near-black) fills the slim top bar and the footer, framing the paper like a case file.
+- Type: headings in `{colors.text}`, reading text in `{colors.text-body}`, apparatus and captions in `{colors.text-muted}`.
+- Links in reading text are underlined `{colors.text}` (1px, 3px offset); visited links use `{colors.link-visited}`. Navigation links are not underlined; their hover is `{colors.primary}`.
+- `{colors.highlight}` is only for the sentence being spoken and for text selection. `{colors.key-tint}` sits behind key paragraphs. `{colors.rule}` is for hairlines and field borders at rest; focused fields use `{colors.control}`.
+- **Light only.** Dark mode is deferred (D11).
+- Measured contrast on `{colors.ground}`: text 16.7:1, body 10.3:1, muted 6.1:1, primary 9.9:1, verified 7.4:1, error 7.1:1, warning 6.4:1, control 3.4:1. White on primary 10.8:1. On `{colors.dark}`: on-dark 18.1:1, on-dark-muted 11.0:1. Text on key-tint 15.3:1; body on highlight 8.7:1.
 
 ## Typography
 
-- **Literata** (Google Fonts, variable with weight and optical size; OFL) sets case titles at 600 and all reading text (briefs, judgments, transcripts, Ask answers) at 400. Use old-style figures in running text. Titles stay upright; italics are only for case names inside sentences, as reporters set them.
-- **Hind** (Indian Type Foundry; Latin and Devanagari) sets the running head, the BEFORE: line, side-heads, ¶ numbers, labels and every control. **Hind Madurai** covers Tamil. Use tabular lining figures for dates, ¶ numbers, times and citations.
-- **Noto Serif Devanagari / Noto Serif Tamil** come later in the reading-font stack for Hindi and Tamil text, at line-height 1.7.
-- Load everything from Google Fonts css2 with `display=swap` and preconnect. Subset Latin first; load the Indic families only on pages that use them.
-- Scale: title 26px on phones and 32px on desktop; reading text 18px; side-heads and apparatus 15px; labels 13px. Nothing is smaller than 13px, and reading text is never below 16px.
-- No small caps, except for masked-name role labels ("the prosecutrix"). No tracked uppercase labels and no kicker above headings.
+- **Sans-serif only.** No serif face is loaded anywhere.
+- **Hind** (Indian Type Foundry; Latin and Devanagari; OFL) sets headings at 600, the running head, the BEFORE: line, side-heads, ¶ numbers, labels, buttons and navigation. Use tabular figures for dates, ¶ numbers, times and citations.
+- **Noto Sans** (OFL) sets all reading text: briefs, judgment paragraphs, transcripts and Ask answers, at 17px / 1.6, about 68 characters per line on desktop. **Noto Sans Devanagari / Noto Sans Tamil** follow in the stack for Hindi and Tamil, at line-height 1.75.
+- Load through `next/font/google` (self-hosted, `display: swap`). Latin subsets first; Indic families only on pages that use them.
+- Scale: page title 28px on phones and 40px on desktop; section heading 20px; reading text 17px; side-heads and apparatus 15px; buttons 14px; labels 13px; eyebrow 12px. Nothing smaller than 12px, and reading text is never below 16px.
+- **Eyebrow:** a short uppercase label in `{colors.primary}`, Hind 600, 12px, tracked 0.12em, above a section heading ("CONSTITUTIONAL LAW TRACK"). Use at most one per section, and never inside reading text.
+- Italics only for case names inside sentences, as reporters set them.
 
 ## Layout
 
-- **Phone (<640px):** single column, 20px side margins, ¶ numbers in a 28px hanging gutter, about 38–42 characters per line. At most two sticky layers: the tab strip at the top and the bottom bar (Save · Note · Cite · Share, which takes in the mini-player while audio plays).
-- **Tablet (640–1023px):** one 62ch column with ¶ numbers in the left margin. The bottom bar stays.
-- **Desktop (≥1024px):** a 68ch reading column plus a 260px right margin column (actions, then Ask), separated by a hairline. The player docks under the header.
-- Rhythm: 24px between brief sections, each opened by a hairline and a side-head. A heading has more space above it than below. The track page is a casebook contents list: rows at least 56px tall, separated by hairlines, under a 1px ink rule.
+- **Top bar:** a 36px `{colors.dark}` strip with the court and source note on the left. Under it, a 64px white header: wordmark left, navigation right (Home, Tracks, Library), and one oxblood "Sign in" button.
+- **Phone (<640px):** single column, 20px margins, ¶ numbers in a 28px hanging gutter. At most two sticky layers: the tab strip and the bottom bar (Save · Note · Cite · Share, which takes in the mini-player while audio plays).
+- **Tablet (640–1023px):** one 62ch column with ¶ numbers in the left margin.
+- **Desktop (≥1024px):** a 68ch reading column plus a 280px right column (actions, then Ask), separated by a hairline. The player docks under the case header.
+- **Page heads:** a centred eyebrow, title and one-line standfirst on `{colors.ground}`, with 72px above on desktop. No photographic heroes.
+- **Panels:** forms, the cite sheet and the Ask box sit in white `{colors.surface}` panels with a 1px `{colors.rule}` border and no radius.
+- **Footer:** `{colors.dark}`, wordmark, one line on what LexBrief is, the "research aid, not legal advice" disclaimer, and links (Privacy, Report an error, Sources).
+- Rhythm: 24px between brief sections, each opened by a hairline and a side-head. The track page is a casebook contents list: rows at least 64px tall, separated by hairlines.
 
 ## Elevation & Depth
 
-None. Depth comes from hairlines (`{colors.rule}`), a 2px ink top rule on sheets, and the `{colors.surface}` tint for the bottom bar and sheets. No box shadows and no glows.
+None. Depth comes from the paper/white contrast, hairlines, and the dark frame at top and bottom. No box shadows and no glows.
 
 ## Shapes
 
-Mostly square. Buttons use `{rounded.sm}` (2px). Fields, stamps, sheets and key-paragraph blocks use `{rounded.none}`. Only the play button is round (`{rounded.full}`). Nothing pill-shaped other than the play button.
+Square. Buttons, fields, panels, stamps and sheets use `{rounded.none}`. Only the play button is round (`{rounded.full}`).
 
 ## Components
 
-- **Running head:** primary citation (left, ink) and court (right, muted), Hind 13px, with a hairline below.
-- **BEFORE line:** "BEFORE:" in Hind 600, then judges as the reporter lists them (CJI first, ending "JJ."), then the decision date. On phones it collapses to "Nine-judge bench ▸", a button with `aria-expanded`.
-- **Side-heads:** Held / Ratio / Obiter / Facts / Issue in Hind 600 15px, sentence case, above a hairline-opened section.
-- **Verification stamp:** a 1.5px `{colors.verified}` ruled box with a small solid square and the text "Verified by Adv. <name> · <date>". The name appears only with the reviewer's written consent; otherwise "Verified by a legal reviewer". The draft variant is a dashed muted box reading "AI draft · not yet reviewed". The stamp is not interactive and never looks like a link.
-- **Key-paragraph mark:** `{colors.key-tint}` background, a 2px `{colors.verified}` bar 8px left of the text, and the ¶ number in green 600. It is the same in the brief, judgment, transcript, Ask and track.
-- **Player:** a 48px ink play button, label with tabular time, a 2px progress line, and a speed select (1x–2x). The buffering state is a thin ring around the play button. In the merged bottom bar it shrinks to 36px with time and speed.
-- **Transcript:** the current sentence has a `{colors.highlight}` wash. The page follows the audio until the reader scrolls by hand, then shows "Back to now". Tapping a sentence seeks to it. The highlight is never announced (no aria-live).
-- **Tabs:** Brief · Judgment · Cited · Ask in Hind 500 15px. The selected tab has ink text and a 2px ink underline; the others are muted. Implemented as an ARIA tablist with arrow keys.
-- **Bottom sheet:** `{colors.surface}`, 2px ink top rule, title in Hind 600. Used for Cite, signed-out sign-in and Report an error.
-- **Buttons:** primary is solid ink, secondary is outlined ink, quiet is an underlined text button. All are at least 44px tall. Hover darkens to `{colors.primary-hover}`; focus-visible draws a 2px `{colors.verified}` outline at 2px offset; disabled is 45% opacity with a not-allowed cursor.
-- **Fields:** a visible label above (never a placeholder used as the label), `{colors.surface}` fill, `{colors.control}` border, 16px text. Errors show an `{colors.error}` border and hint text.
-- **Alerts:** a 2px top rule in the state colour on `{colors.surface}`, with the message in ink.
-- **Ask answer:** serif paragraphs, each with its validated pinpoint ("Held iii", "¶ 297") in green in a 64px left margin. The dropped-points line ("1 point left out: no supporting paragraph found.") is muted, below a hairline.
-- **Casebook row:** number (tabular, muted), short title (Literata 600 17px), audio length on the right, and a citation plus one-line holding beneath (Literata 15px, muted). A green ✓ appears once the case is finished.
+- **Running head:** primary citation (left, text) and court (right, muted), Hind 13px, hairline below.
+- **BEFORE line:** "BEFORE:" in Hind 600, then the judges as the reporter lists them (CJI first, ending "JJ."), then the decision date. On phones it collapses to "Nine-judge bench ▸", a button with `aria-expanded`.
+- **Side-heads:** Held / Ratio / Obiter / Facts / Issues in Hind 600 15px, sentence case, above a hairline.
+- **Verification stamp:** a 1.5px `{colors.verified}` ruled box with a small solid square and "Verified by Adv. <name> · <date>" (name only with written consent; otherwise "Verified by a legal reviewer"). The draft variant is a dashed muted box reading "AI draft · not yet reviewed". Not interactive.
+- **Key-paragraph mark:** `{colors.key-tint}` background, a 2px `{colors.primary}` bar 8px left of the text, ¶ number in oxblood 600. Same everywhere it appears.
+- **Player:** a 48px oxblood play button, tabular time, a 2px progress line, ±10s skip, speed select (1x–2x).
+- **Transcript:** current sentence washed in `{colors.highlight}`; follows the audio until the reader scrolls, then "Back to now". Tapping a sentence seeks to it.
+- **Tabs:** Brief · Judgment · Cited · Ask in Hind 600 14px. Selected: text colour plus a 2px oxblood underline. ARIA tablist with arrow keys.
+- **Buttons:** primary is solid oxblood with white uppercase-free label; secondary is a 1px ink outline; quiet is an underlined text button. All at least 44px tall. Focus-visible draws a 2px `{colors.primary}` outline at 2px offset; disabled is 45% opacity.
+- **Fields:** visible label above in Hind 600 13px (never a placeholder as label), white fill, `{colors.rule}` border, 16px text, `{colors.control}` border on focus. Errors show an `{colors.error}` border and hint.
+- **Alerts:** a 2px top rule in the state colour on `{colors.surface}`.
+- **Casebook row:** number (tabular, muted), short title (Hind 600 18px), audio length on the right, and citation plus one-line holding beneath (Noto Sans 15px, muted).
 
 ## Do's and Don'ts
 
-- Do: use green only for human-checked things (the stamp, verified key paragraphs, validated pinpoints).
-- Do: put the case text and Play before any tool on a phone, and keep sticky layers to two.
-- Do: theme ::selection, the caret, focus rings, underlines and scrollbars from these tokens.
-- Do: use real case text in every mockup, test and story. No lorem ipsum and no invented cases.
+- Do: keep colour to two meanings: oxblood for action, green for human-checked.
+- Do: put the case text and Play before any tool on a phone; keep sticky layers to two.
+- Do: theme ::selection, the caret, focus rings and underlines from these tokens.
+- Do: use real case text in every screen, test and story. No lorem ipsum, no invented cases.
 - Do: keep every touch target at least 44×44px.
-- Don't: colour-code brief sections (Facts yellow, Issues red) the way Indian Kanoon does. Sections are told apart by side-heads, not colour.
-- Don't: use brand red or crimson (taken by SCC Online and LiveLaw), cream grounds, terracotta, purple or gradients.
-- Don't: use cards, nested boxes, shadows, pill badges, chat bubbles or icon tiles. The only icons are play and pause.
-- Don't: use tracked uppercase kickers, numbered section labels or italic display titles.
-- Don't: put the stamp in link styling or make it clickable.
-
-## Motion
-
-- **Approach:** minimal-functional.
-- **Easing:** ease-out `cubic-bezier(0.16, 1, 0.3, 1)`. Never ease-in.
-- **Duration:** transcript sentence tint 150ms. Paragraph-jump tint holds for 1.2s and fades over 250ms. Bottom sheets open in 250ms.
-- **The one authored moment:** the highlighter moving sentence by sentence through the transcript while the brief plays.
-- No entrance animations, hover zooms or skeleton shimmer. `prefers-reduced-motion` removes the transitions but keeps the tints.
-
-## Decisions Log
-| Date | Decision | Rationale |
-|------|----------|-----------|
-| 2026-12-12 | Initial design system created | Created by /design-consultation from the LexBrief design plan (DD1–DD21), research on Indian Kanoon, LiveLaw and SCC Online, and an independent second proposal |
-| 2026-12-12 | Green means human-checked; links are underlined ink | Turns "I can trust this" into something visible; the idea came from the independent proposal |
-| 2026-12-12 | Literata + Hind/Hind Madurai + Noto Serif Indic | A screen-reading serif, an Indian-foundry sans for the apparatus, and coverage for the Hindi and Tamil roadmap; Source Serif and Newsreader were dropped as category defaults |
-| 2026-12-12 | Blue-black ink and highlighter transcript wash | Fountain-pen ink and a student's highlighter instead of brand tints; the brand reds are already used by SCC Online and LiveLaw |
+- Don't: load a serif face, use photographic heroes, stock imagery of gavels or scales, gradients, shadows or rounded cards.
+- Don't: colour-code brief sections. Sections are told apart by side-heads.
+- Don't: copy the reference template's layout, imagery or text. Only its colours are used.
