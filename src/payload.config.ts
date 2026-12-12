@@ -27,6 +27,12 @@ export default buildConfig({
   admin: {
     user: Staff.slug,
     meta: { titleSuffix: ' · LexBrief admin' },
+    components: {
+      afterNavLinks: ['/components/admin/NavLinks#NavLinks'],
+      views: {
+        usageReport: { Component: '/components/admin/UsageReport#UsageReport', path: '/usage-report' },
+      },
+    },
     importMap: {
       baseDir: path.resolve(dirname),
     },

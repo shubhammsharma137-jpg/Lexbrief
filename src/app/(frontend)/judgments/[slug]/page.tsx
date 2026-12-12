@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 
 import { getReader } from '@/lib/auth/session'
 import { getPublishedJudgment } from '@/lib/content'
+import { getConsent } from '@/lib/events'
 import { isSaved, listNotes } from '@/lib/library'
 import { citeText } from '@/lib/content/cite'
 import { benchSize, formatDate, primaryCitation } from '@/lib/content/format'
@@ -13,6 +14,7 @@ import { AudioBrief } from './AudioBrief'
 import { BriefView } from './BriefView'
 import { CiteBlock } from './CiteBlock'
 import { ReaderTabs } from './ReaderTabs'
+import { CaseTracker } from './CaseTracker'
 import { LibraryBlock } from './LibraryBlock'
 import { ReportError } from './ReportError'
 
@@ -56,9 +58,11 @@ export default async function JudgmentPage({ params }: Props) {
   for (const p of paragraphs) byOpinion.set(p.opinionIndex, [...(byOpinion.get(p.opinionIndex) ?? []), p])
 
   const verified = brief?.status === 'verified'
+  const tracking = reader ? Boolean((await getConsent(reader.id))?.usageEvents) : false
 
   return (
     <article className="wrap">
+      {tracking && <CaseTracker judgmentId={j.id} />}
       <p className="runhead">
         <strong className="tnum">{citation ?? formatDate(j.decisionDate)}</strong>
         <span>{court}</span>

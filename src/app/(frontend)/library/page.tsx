@@ -4,8 +4,10 @@ import { redirect } from 'next/navigation'
 
 import { getReader } from '@/lib/auth/session'
 import { formatDate } from '@/lib/content/format'
+import { getConsent } from '@/lib/events'
 import { listSaved } from '@/lib/library'
 import { SignOut } from './SignOut'
+import { UsageToggle } from './UsageToggle'
 
 export const metadata: Metadata = { title: 'Your library' }
 export const dynamic = 'force-dynamic'
@@ -13,7 +15,7 @@ export const dynamic = 'force-dynamic'
 export default async function LibraryPage() {
   const reader = await getReader()
   if (!reader) redirect('/sign-in?next=/library')
-  const saved = await listSaved(reader.id)
+  const [saved, consent] = await Promise.all([listSaved(reader.id), getConsent(reader.id)])
 
   return (
     <>
@@ -54,6 +56,12 @@ export default async function LibraryPage() {
             ))}
           </ol>
         )}
+      </section>
+      <section className="section wrap" aria-labelledby="privacy-title">
+        <div className="section-head">
+          <h2 id="privacy-title">Privacy</h2>
+        </div>
+        <UsageToggle on={Boolean(consent?.usageEvents)} />
       </section>
     </>
   )

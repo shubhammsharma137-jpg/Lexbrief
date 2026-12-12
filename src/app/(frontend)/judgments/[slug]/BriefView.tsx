@@ -92,6 +92,7 @@ export function BriefView({ brief, keyParas, opinionCount }: { brief: Brief; key
           </ul>
         </section>
       )}
+      <div id="brief-end" aria-hidden="true" />
     </div>
   )
 }

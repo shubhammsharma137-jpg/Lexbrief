@@ -37,6 +37,12 @@ Students sign in through [Better Auth](https://www.better-auth.com) (`src/lib/au
 
 The library (saved cases and notes against paragraphs) is in `src/lib/library`. Every query takes the reader id in its `WHERE` clause, and only published cases can be saved or noted (`tests/int/library.int.spec.ts`).
 
+## Consent and usage events
+
+Signed-in readers are asked once, in a band under the header (not a modal), whether LexBrief may record usage events: visit start, brief opened, paragraph jumped to, audio progress, end of brief reached. Without a yes nothing is written: `recordEvent` in `src/lib/events` inserts through a `SELECT` on the reader's consent row. Readers can turn events off in `/library`, which also deletes what was recorded. Events go to LexBrief's own Postgres and nowhere else. The notice is at `/privacy`; bump `NOTICE_VERSION` to ask again after a material change.
+
+Staff see totals at **`/admin/usage-report`** (linked in the admin nav): readers who came back within a week, and cases finished in under ten minutes. These are the memo's 29 January 2027 checks. `tests/int/events.int.spec.ts` covers the consent rule and the report query on fixture events.
+
 ## Reader pages
 
 | Page | What it shows |

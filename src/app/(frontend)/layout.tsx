@@ -2,6 +2,9 @@ import React from 'react'
 import Link from 'next/link'
 
 import { getReader } from '@/lib/auth/session'
+import { getConsent, NOTICE_VERSION } from '@/lib/events'
+import { ConsentPrompt } from './components/ConsentPrompt'
+import { SessionStart } from './components/SessionStart'
 import { Hind, Noto_Sans } from 'next/font/google'
 
 import './styles.css'
@@ -31,6 +34,8 @@ export const viewport = { themeColor: '#140707' }
 
 export default async function RootLayout(props: { children: React.ReactNode }) {
   const reader = await getReader()
+  const consent = reader ? await getConsent(reader.id) : null
+  const askConsent = Boolean(reader) && (!consent || consent.noticeVersion !== NOTICE_VERSION)
   const { children } = props
 
   return (
@@ -69,6 +74,8 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
             </nav>
           </div>
         </header>
+        {askConsent && <ConsentPrompt />}
+        {consent?.usageEvents && <SessionStart />}
         <main id="content">{children}</main>
         <footer className="site-footer">
           <div className="wrap">

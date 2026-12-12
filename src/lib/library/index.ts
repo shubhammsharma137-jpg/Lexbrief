@@ -4,7 +4,7 @@
  * (eng review OV-11; tests/int/library.int.spec.ts). Only published judgments can be
  * saved or noted, and the library lists only published ones (R1).
  */
-import { pool } from '@/lib/auth/server'
+import { pool } from '@/lib/db'
 
 export type SavedCase = { judgmentId: number; slug: string; title: string; decisionDate: string; savedAt: Date; notes: number }
 export type Note = { id: number; judgmentId: number; anchor: string | null; body: string; updatedAt: Date }

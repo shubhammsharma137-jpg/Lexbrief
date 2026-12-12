@@ -9,15 +9,15 @@
  */
 import { betterAuth } from 'better-auth'
 import { nextCookies } from 'better-auth/next-js'
-import { Pool } from 'pg'
+
+import { pool } from '@/lib/db'
 
 const google =
   process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
     ? { google: { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET } }
     : undefined
 
-const globalPool = globalThis as unknown as { lexbriefAuthPool?: Pool }
-export const pool = (globalPool.lexbriefAuthPool ??= new Pool({ connectionString: process.env.DATABASE_URL, max: 5 }))
+export { pool }
 
 // Sign-in requests must come from these origins. Local dev and test servers run on several ports.
 const trustedOrigins = [

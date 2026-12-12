@@ -1,3 +1,4 @@
+import * as migration_20261212_190000_consent_events from './20261212_190000_consent_events'
 import * as migration_20261212_180000_reader_auth_library from './20261212_180000_reader_auth_library'
 import * as migration_20261212_170000_search_index from './20261212_170000_search_index'
 import * as migration_20261212_124429_initial_schema from './20261212_124429_initial_schema';
@@ -35,5 +36,10 @@ export const migrations = [
     up: migration_20261212_180000_reader_auth_library.up,
     down: migration_20261212_180000_reader_auth_library.down,
     name: '20261212_180000_reader_auth_library',
+  },
+  {
+    up: migration_20261212_190000_consent_events.up,
+    down: migration_20261212_190000_consent_events.down,
+    name: '20261212_190000_consent_events',
   },
 ];

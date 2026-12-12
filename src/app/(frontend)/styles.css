@@ -1017,3 +1017,38 @@ mark {
   font-family: var(--font-head);
   font-size: 0.8125rem;
 }
+
+/* Consent prompt: a band under the header, not a modal */
+.consent {
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+}
+
+.consent-inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.consent h2 {
+  font-family: var(--font-head);
+  font-size: 1rem;
+  margin: 0 0 2px;
+  color: var(--text);
+}
+
+.consent p {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 0.9375rem;
+  color: var(--text-body);
+}
+
+.consent-actions {
+  display: flex;
+  gap: 8px;
+}

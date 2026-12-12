@@ -6,6 +6,13 @@ import { cleanupCase, e2eCase, seedCase } from '../helpers/seedCase'
 const email = `reader-${Date.now()}@lexbrief.test`
 const password = 'e2e-reader-pass-71'
 
+async function eventCount(): Promise<number> {
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL })
+  const res = await pool.query('SELECT count(*) FROM reader_events e JOIN reader r ON r.id = e.reader_id WHERE r.email = $1', [email])
+  await pool.end()
+  return Number(res.rows[0].count)
+}
+
 test.describe('Reader account and library', () => {
   test.beforeAll(async () => {
     await seedCase()
@@ -30,6 +37,15 @@ test.describe('Reader account and library', () => {
     await expect(page).toHaveURL(new RegExp(`/judgments/${e2eCase.slug}`))
     await expect(page.getByRole('link', { name: 'Library' })).toBeVisible()
 
+    // Asked once about usage events; nothing is recorded before the answer.
+    const prompt = page.getByRole('region', { name: 'Help us learn whether LexBrief works' })
+    await expect(prompt).toBeVisible()
+    expect(await eventCount()).toBe(0)
+    await prompt.getByRole('button', { name: 'Yes, record' }).click()
+    await expect(prompt).toBeHidden()
+    await page.reload()
+    await expect.poll(eventCount).toBeGreaterThan(0)
+
     await page.setViewportSize({ width: 1280, height: 900 })
     await page.getByRole('button', { name: 'Save to library' }).click()
     await expect(page.getByRole('button', { name: 'Saved to library' })).toHaveAttribute('aria-pressed', 'true')
@@ -43,6 +59,11 @@ test.describe('Reader account and library', () => {
     await page.getByRole('link', { name: 'Library' }).click()
     await expect(page.getByRole('heading', { name: 'Asha’s cases' })).toBeVisible()
     await expect(page.getByRole('link', { name: new RegExp('1 note') })).toBeVisible()
+
+    // Turning usage events off deletes what was recorded.
+    await page.getByRole('button', { name: 'Turn off and delete what was recorded' }).click()
+    await expect(page.getByRole('button', { name: 'Turn on' })).toBeVisible()
+    expect(await eventCount()).toBe(0)
 
     // A reader session is not a staff session.
     const cookies = (await page.context().cookies()).map((c) => `${c.name}=${c.value}`).join('; ')

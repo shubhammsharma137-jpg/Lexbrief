@@ -37,4 +37,21 @@ test.describe('Admin Panel', () => {
     await expect(page.locator('input[name="email"]')).toBeVisible()
     await expect(page.locator('#field-role')).toBeVisible()
   })
+
+  test('can open the usage report from the nav', async () => {
+    await page.goto('/admin')
+    // The nav drawer may be collapsed at this viewport, so check the link and then follow its href.
+    await expect(page.getByRole('link', { name: 'Usage report' })).toHaveAttribute('href', '/admin/usage-report')
+    await page.goto('/admin/usage-report')
+    await expect(page).toHaveURL(/\/admin\/usage-report$/)
+    await expect(page.getByRole('heading', { name: 'Usage report' })).toBeVisible()
+    await expect(page.getByRole('rowheader', { name: 'Came back within a week' })).toBeVisible()
+  })
+})
+
+test('the usage report needs a staff login', async ({ page }) => {
+  await page.goto('/admin/usage-report')
+  // Payload sends a signed-out visitor to its login (or to create-first-user on an empty database).
+  await expect(page).toHaveURL(/\/admin\/(login|create-first-user)/)
+  await expect(page.getByRole('heading', { name: 'Usage report' })).toHaveCount(0)
 })
