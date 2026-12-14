@@ -185,3 +185,43 @@ export function parseJudgmentText(lines: string[]): { opinions: ParsedOpinion[];
   const single = splitUnnumbered(['The judgment was delivered', 'JUDGMENT J.- ' + (lines.find(() => true) ?? ''), ...lines.slice(1)])
   return { opinions: single.map((o) => ({ ...o, heading: 'Judgment', author: 'Judgment (opinions not separated)' })), numberedBy: 'lexbrief' }
 }
+
+const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+
+/**
+ * Finds the PDF page each paragraph starts on, so the reader can open the
+ * court's PDF at that page. Pages and paragraphs are reduced to letters and
+ * digits, then each paragraph's opening is searched for after the previous one;
+ * a paragraph whose opening cannot be found takes the previous paragraph's page.
+ */
+export function paragraphPages(pageTexts: string[], paragraphs: { anchor: string; text: string }[]): Map<string, number> {
+  let all = ''
+  const starts: number[] = []
+  for (const t of pageTexts) {
+    starts.push(all.length)
+    all += squash(cleanLines(t).join(' '))
+  }
+  const pageAt = (i: number) => {
+    let p = 0
+    while (p + 1 < starts.length && starts[p + 1] <= i) p++
+    return p + 1
+  }
+  const out = new Map<string, number>()
+  let cursor = 0
+  let last = 1
+  for (const para of paragraphs) {
+    const body = squash(para.text)
+    let at = -1
+    for (const len of [40, 20]) {
+      if (body.length < len / 2) continue
+      at = all.indexOf(body.slice(0, len), cursor)
+      if (at >= 0) break
+    }
+    if (at >= 0) {
+      cursor = at + 1
+      last = pageAt(at)
+    }
+    out.set(para.anchor, last)
+  }
+  return out
+}

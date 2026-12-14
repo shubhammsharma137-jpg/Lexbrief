@@ -20,17 +20,34 @@ test.describe('Student studies a case', () => {
     await expect(page.getByRole('tab', { name: 'Brief' })).toHaveAttribute('aria-selected', 'true')
     await expect(page.getByRole('heading', { name: 'Held' })).toBeVisible()
 
-    // The ratio's pinpoint opens the Judgment tab at the Order of the Court, para 2.
-    await page.getByRole('link', { name: 'op. 3, para 2' }).first().click()
-    await expect(page.getByRole('tab', { name: 'Judgment' })).toHaveAttribute('aria-selected', 'true')
-    const para = page.locator('#o3-p2')
-    await expect(para).toBeInViewport()
-    await expect(para).toHaveClass(/key/)
-    await expect(para).toContainText('The reference is disposed of in the following terms')
+    // The page links the court's PDF instead of carrying the full text.
+    const pdf = page.getByRole('link', { name: /Full judgment \(PDF\)/ })
+    await expect(pdf).toHaveAttribute('target', '_blank')
+    await expect(pdf).toHaveAttribute('href', /_EN\.pdf$/)
 
-    // Paragraph numbering restarts in every opinion.
-    await expect(page.locator('#o1-p1')).toContainText('Nine judges of this Court assembled')
-    await expect(page.locator('#o2-p1')).toContainText('I have had the benefit of reading')
+    // The ratio's pinpoint opens just that paragraph in a sheet, with the PDF at its page.
+    await page.getByRole('link', { name: 'op. 3, para 2' }).first().click()
+    const sheet = page.getByRole('dialog', { name: 'Op. 3, para 2' })
+    await expect(sheet).toBeVisible()
+    await expect(sheet).toContainText('The reference is disposed of in the following terms')
+    await expect(sheet.getByRole('link', { name: 'Read in the PDF, page 32' })).toHaveAttribute('href', /_EN\.pdf#page=32$/)
+    await sheet.getByRole('button', { name: 'Close' }).click()
+    await expect(sheet).toBeHidden()
+    await expect(page).not.toHaveURL(/#o3-p2/)
+
+    // A shared paragraph link opens the sheet on load; numbering restarts in every opinion.
+    await page.goto(`/judgments/${e2eCase.slug}#o2-p1`)
+    await expect(page.getByRole('dialog')).toContainText('I have had the benefit of reading')
+    await page.keyboard.press('Escape')
+
+    // The Judgment tab lists the opinions and jumps to a paragraph.
+    await page.getByRole('tab', { name: 'Judgment' }).click()
+    await expect(page.getByRole('heading', { name: 'Opinions' })).toBeVisible()
+    await page.getByLabel('Opinion').selectOption('1')
+    await page.getByRole('spinbutton', { name: 'Paragraph' }).fill('1')
+    await page.getByRole('button', { name: 'Show' }).click()
+    await expect(page.getByRole('dialog')).toContainText('Nine judges of this Court assembled')
+    await page.keyboard.press('Escape')
 
     await page.setViewportSize({ width: 1280, height: 900 })
     await page.getByRole('button', { name: 'Copy citation' }).click()

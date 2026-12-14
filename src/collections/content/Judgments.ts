@@ -94,6 +94,7 @@ export const Paragraphs: CollectionConfig = {
     { name: 'anchor', type: 'text', required: true, admin: { readOnly: true, description: 'Set from opinion index and number' } },
     { name: 'text', type: 'textarea', required: true },
     { name: 'isKey', type: 'checkbox', defaultValue: false },
+    { name: 'page', type: 'number', min: 1, admin: { readOnly: true, description: 'Page of the court PDF where this paragraph starts. Set on import.' } },
   ],
   hooks: {
     beforeValidate: [

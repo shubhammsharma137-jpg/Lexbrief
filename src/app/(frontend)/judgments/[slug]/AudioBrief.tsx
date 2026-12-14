@@ -38,7 +38,7 @@ export function AudioBrief({ audio }: Props) {
   if (!audio) {
     return (
       <div className="player">
-        <p className="audio-missing">Audio brief coming soon. The brief and full text below are ready to read.</p>
+        <p className="audio-missing">Audio brief coming soon. The brief below is ready to read.</p>
       </div>
     )
   }

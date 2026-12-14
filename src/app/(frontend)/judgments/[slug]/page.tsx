@@ -8,14 +8,16 @@ import { getConsent } from '@/lib/events'
 import { isSaved, listNotes } from '@/lib/library'
 import { citeText } from '@/lib/content/cite'
 import { benchSize, formatDate, primaryCitation } from '@/lib/content/format'
-import { paragraphLabel } from '@/lib/content/paragraphs'
-import type { Judge, Paragraph } from '@/payload-types'
+import { pdfLink } from '@/lib/content/paragraphs'
+import type { Judge } from '@/payload-types'
 import { AudioBrief } from './AudioBrief'
 import { BriefView } from './BriefView'
 import { CiteBlock } from './CiteBlock'
 import { ReaderTabs } from './ReaderTabs'
 import { CaseTracker } from './CaseTracker'
 import { LibraryBlock } from './LibraryBlock'
+import { JudgmentOutline } from './JudgmentOutline'
+import { ParagraphSheet, PdfIcon } from './ParagraphSheet'
 import { ReportError } from './ReportError'
 
 export const dynamic = 'force-dynamic'
@@ -48,14 +50,12 @@ export default async function JudgmentPage({ params }: Props) {
   const [bundle, reader] = await Promise.all([getPublishedJudgment(slug), getReader()])
   if (!bundle) notFound()
 
-  const { judgment: j, opinions, paragraphs, brief, audio } = bundle
+  const { judgment: j, opinions, outline, keyParagraphs: keyParas, brief, audio } = bundle
   const citation = primaryCitation(j)
   const court = typeof j.court === 'object' ? j.court.name : 'Supreme Court of India'
   const bench = (j.bench ?? []) as (number | Judge)[]
   const opinionCount = opinions.length
-  const keyParas = paragraphs.filter((p) => p.isKey)
-  const byOpinion = new Map<number, Paragraph[]>()
-  for (const p of paragraphs) byOpinion.set(p.opinionIndex, [...(byOpinion.get(p.opinionIndex) ?? []), p])
+  const pdf = pdfLink(j.sourceUrl)
 
   const verified = brief?.status === 'verified'
   const tracking = reader ? Boolean((await getConsent(reader.id))?.usageEvents) : false
@@ -63,6 +63,7 @@ export default async function JudgmentPage({ params }: Props) {
   return (
     <article className="wrap">
       {tracking && <CaseTracker judgmentId={j.id} />}
+      <ParagraphSheet slug={j.slug} opinionCount={opinionCount} />
       <p className="runhead">
         <strong className="tnum">{citation ?? formatDate(j.decisionDate)}</strong>
         <span>{court}</span>
@@ -77,6 +78,15 @@ export default async function JudgmentPage({ params }: Props) {
             <span className="tnum">
               {benchSize(bench.length)} · decided {formatDate(j.decisionDate)}
             </span>
+          </p>
+        )}
+        {pdf && (
+          <p className="case-pdf">
+            <a className="btn btn-secondary" href={pdf} target="_blank" rel="noopener noreferrer">
+              <PdfIcon />
+              Full judgment (PDF)
+              <span className="sr-only"> opens in a new tab</span>
+            </a>
           </p>
         )}
         {brief &&
@@ -109,25 +119,13 @@ export default async function JudgmentPage({ params }: Props) {
                 id: 'judgment',
                 label: 'Judgment',
                 content: (
-                  <div>
-                    {opinions.map((o) => (
-                      <section key={o.id} aria-labelledby={`op-${o.index}`}>
-                        <h2 className="opinion-head" id={`op-${o.index}`}>
-                          {opinionCount > 1 ? `${o.index}. ` : ''}
-                          {o.label}
-                        </h2>
-                        {(byOpinion.get(o.index) ?? []).map((p) => (
-                          <div key={p.id} id={p.anchor} className={p.isKey ? 'para key' : 'para'}>
-                            <a className="para-num" href={`#${p.anchor}`} aria-label={paragraphLabel(p, opinionCount)}>
-                              {p.number}
-                            </a>
-                            <p>{p.text}</p>
-                          </div>
-                        ))}
-                      </section>
-                    ))}
-                    {paragraphs.length === 0 && <p className="empty">The text of this judgment is being prepared.</p>}
-                  </div>
+                  <JudgmentOutline
+                    pdf={pdf}
+                    opinions={opinions.map((o) => {
+                      const row = outline.find((r) => r.index === o.index)
+                      return { index: o.index, label: o.label, paragraphs: row?.paragraphs ?? 0, firstPage: row?.firstPage ?? null }
+                    })}
+                  />
                 ),
               },
               {

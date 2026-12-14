@@ -311,6 +311,10 @@ export interface Paragraph {
   anchor: string;
   text: string;
   isKey?: boolean | null;
+  /**
+   * Page of the court PDF where this paragraph starts. Set on import.
+   */
+  page?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -787,6 +791,7 @@ export interface ParagraphsSelect<T extends boolean = true> {
   anchor?: T;
   text?: T;
   isKey?: T;
+  page?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -1052,3 +1052,178 @@ mark {
   display: flex;
   gap: 8px;
 }
+
+/* Court PDF and the paragraph sheet (the page no longer carries the full text) */
+
+.case-pdf {
+  margin: var(--space-lg) 0 0;
+}
+
+.pdf-icon {
+  flex: none;
+}
+
+.pdf-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--primary);
+  font: 600 14px/1.4 var(--sans-head);
+}
+
+.outline-lead {
+  margin: 0 0 var(--space-xl);
+}
+
+.outline-list {
+  list-style: none;
+  margin: 0 0 var(--space-2xl);
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.outline-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-lg);
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.outline-label {
+  color: var(--text);
+  font: 500 15px/1.45 var(--sans-head);
+}
+
+.outline-meta {
+  color: var(--text-muted);
+  font: 400 14px/1.45 var(--sans-head);
+}
+
+.outline-jump-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-md);
+}
+
+.outline-jump label {
+  display: grid;
+  gap: var(--space-xs);
+  font: 500 13px/1.3 var(--sans-head);
+  color: var(--text-muted);
+}
+
+.outline-jump select,
+.outline-jump input {
+  min-height: 44px;
+  border: 1px solid var(--control);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: 400 15px/1.2 var(--sans-read);
+  padding: 0 var(--space-md);
+}
+
+.outline-jump select {
+  max-width: min(100%, 22rem);
+}
+
+.outline-jump input {
+  width: 7rem;
+}
+
+.jump-error {
+  min-height: 1.4em;
+  margin: var(--space-sm) 0 0;
+  color: var(--error);
+  font: 400 14px/1.4 var(--sans-head);
+}
+
+.para-sheet {
+  border: 0;
+  border-top: 3px solid var(--primary);
+  border-radius: 0;
+  padding: 0;
+  background: var(--surface);
+  color: var(--text-body);
+  width: 100%;
+  max-width: 100%;
+  max-height: 80vh;
+  margin: auto 0 0;
+}
+
+.para-sheet::backdrop {
+  background: rgb(20 7 7 / 0.45);
+}
+
+.para-sheet-body {
+  padding: var(--space-lg) var(--margin) var(--space-xl);
+}
+
+.para-sheet-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-md);
+}
+
+.para-sheet-head h2 {
+  margin: 0;
+  font: 600 13px/1.3 var(--sans-head);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.para-sheet-text {
+  margin: 0 0 var(--space-xl);
+  font: 400 17px/1.6 var(--sans-read);
+  color: var(--text-body);
+  white-space: pre-line;
+}
+
+.para-sheet-actions {
+  position: sticky;
+  bottom: 0;
+  margin: 0 calc(-1 * var(--margin)) calc(-1 * var(--space-xl));
+  padding: var(--space-md) var(--margin) var(--space-lg);
+  background: var(--surface);
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+}
+
+@media (min-width: 768px) {
+  .para-sheet {
+    width: min(640px, calc(100% - 2 * var(--space-2xl)));
+    margin: auto;
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--primary);
+  }
+
+  .para-sheet-body {
+    padding: var(--space-xl) var(--space-2xl) var(--space-2xl);
+  }
+
+  .para-sheet-actions {
+    margin: 0 calc(-1 * var(--space-2xl)) calc(-1 * var(--space-2xl));
+    padding: var(--space-md) var(--space-2xl) var(--space-xl);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .para-sheet[open] {
+    animation: sheet-in 180ms ease-out;
+  }
+
+  @keyframes sheet-in {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+}

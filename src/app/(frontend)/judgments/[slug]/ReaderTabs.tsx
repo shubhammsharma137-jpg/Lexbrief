@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 
 type Tab = { id: string; label: string; content: ReactNode }
 
-/** ARIA tablist with arrow keys. The tab follows the URL hash, so paragraph links open "Judgment". */
+/** ARIA tablist with arrow keys. "#judgment" style hashes pick a tab; paragraph hashes open the paragraph sheet instead. */
 export function ReaderTabs({ tabs }: { tabs: Tab[] }) {
   const [active, setActive] = useState(tabs[0].id)
   const refs = useRef<(HTMLButtonElement | null)[]>([])
@@ -12,10 +12,7 @@ export function ReaderTabs({ tabs }: { tabs: Tab[] }) {
   useEffect(() => {
     const sync = () => {
       const hash = window.location.hash.slice(1)
-      if (/^o\d+-p\d+$/.test(hash)) {
-        setActive('judgment')
-        requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView())
-      } else if (tabs.some((t) => t.id === hash)) setActive(hash)
+      if (tabs.some((t) => t.id === hash)) setActive(hash)
     }
     sync()
     window.addEventListener('hashchange', sync)

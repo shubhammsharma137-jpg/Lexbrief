@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { parseMetadata, titleCaseName } from '@/lib/import/metadata'
-import { cleanLines, parseJudgmentText, splitOpinions, tidyOcr } from '@/lib/import/scr'
+import { cleanLines, paragraphPages, parseJudgmentText, splitOpinions, tidyOcr } from '@/lib/import/scr'
 import { sensitiveSignals } from '@/lib/import/sensitive'
 
 // Real OCR lines from [2017] 10 S.C.R. 569 (AWS Open Data mirror of SC judgments).
@@ -102,5 +102,30 @@ describe('parseMetadata: "In re" matters', () => {
     expect(m.decisionDate).toBe('2026-11-02')
     expect(m.coram).toEqual(['Sandeep Mehta', 'Devendra Kumar Upadhyaya'])
     expect(m.neutralCitation).toBe('2026 INSC 1188')
+  })
+})
+
+describe('paragraphPages', () => {
+  const pages = [
+    'SUPREME COURT REPORTS\nHeadnote text about privacy.',
+    '12. The right to privacy is protected as an intrinsic part of\nthe right to life and personal liberty.\nD',
+    'unde-\nniable. 13. Dignity cannot exist without privacy, and so on\nfor several lines of text in this paragraph.',
+  ]
+
+  it('finds the page each paragraph starts on, across hyphenated breaks', () => {
+    const map = paragraphPages(pages, [
+      { anchor: 'o1-p12', text: 'The right to privacy is protected as an intrinsic part of the right to life' },
+      { anchor: 'o1-p13', text: 'Dignity cannot exist without privacy, and so on for several lines' },
+    ])
+    expect(map.get('o1-p12')).toBe(2)
+    expect(map.get('o1-p13')).toBe(3)
+  })
+
+  it('gives an unfound paragraph the previous page', () => {
+    const map = paragraphPages(pages, [
+      { anchor: 'o1-p12', text: 'The right to privacy is protected as an intrinsic part of the right to life' },
+      { anchor: 'o1-p14', text: 'Words that never appear in the report at all, anywhere' },
+    ])
+    expect(map.get('o1-p14')).toBe(2)
   })
 })

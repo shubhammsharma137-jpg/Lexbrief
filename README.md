@@ -1,6 +1,6 @@
 # LexBrief
 
-Supreme Court of India judgments for law students: a two-minute audio brief, a structured brief checked by a legal reviewer, and the full text of the judgment.
+Supreme Court of India judgments for law students: a two-minute audio brief, a structured brief checked by a legal reviewer, and a link to the court's own PDF of the judgment.
 
 Next.js 16 with Payload 3 embedded, on Postgres 17 with pgvector. Read [DESIGN.md](DESIGN.md) before any UI work. The look: warm paper, white panels, an oxblood accent for actions, a near-black frame, sans-serif type only (Hind for headings and apparatus, Noto Sans for reading), and green only where a legal reviewer has checked something.
 
@@ -70,13 +70,15 @@ Staff see totals at **`/admin/usage-report`** (linked in the admin nav): readers
 |---|---|
 | `/` | Search box and the Constitutional Law track |
 | `/tracks/[slug]` | The track as a casebook list, published cases only |
-| `/judgments/[slug]` | Running head, BEFORE line, the AI draft / Verified stamp, audio brief (or "coming soon"), tabs for Brief, Judgment, Cited and Ask, case details, copy citation, report an error |
+| `/judgments/[slug]` | Running head, BEFORE line, a **Full judgment (PDF)** button, the AI draft / Verified stamp, audio brief (or "coming soon"), tabs for Brief, Judgment (opinion outline and "go to a paragraph"), Cited and Ask, case details, copy citation, report an error |
 | `/search?q=` | Full-text search over published cases with highlighted snippets; a citation such as `(1978) 1 SCC 248` or `2017 INSC 801` redirects to its case |
 | `/sign-in` | Reader sign-in and sign-up (`?new=1`); Google appears when its keys are set |
 | `/library` | The reader's saved cases with note counts |
 | `/sources`, `/privacy` | Sources and licence; what is kept |
 
-Paragraph links use the anchor scheme (`#o1-p185`): opening one switches to the Judgment tab and briefly highlights the paragraph.
+The judgment page does not carry the full text: for Puttaswamy that was about 0.8 MB of text before the page's own data, and is now about 55 KB. The full judgment opens as the court's PDF in a new tab. Paragraph links use the anchor scheme (`#o1-p185`) and open just that paragraph in a sheet (a bottom sheet on phones), loaded from `GET /api/paragraph?slug=…&anchor=…`, with **Read in the PDF, page N** to see it in context. Brief pinpoints, search results, notes and shared links all work this way.
+
+Each paragraph stores the PDF page it starts on (`page`, set by the importer). For judgments imported before that, run `npm run backfill:pages`; it only sets pages and never touches paragraph text, so it is safe on published judgments.
 
 The first visit to `/admin` asks you to create the first staff account (an admin).
 

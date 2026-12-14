@@ -2,7 +2,7 @@ import { getPayload, Payload } from 'payload'
 import config from '@/payload.config'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { getPublishedJudgment, getTrack, publishedSlugs } from '@/lib/content'
+import { getPublishedJudgment, getPublishedParagraph, getTrack, publishedSlugs } from '@/lib/content'
 
 /**
  * R1 (D3): unpublished judgments, briefs, paragraphs and audio never reach a reader,
@@ -56,9 +56,16 @@ describe('published-only access', () => {
   it('returns a published, verified judgment with its brief, paragraphs and audio', async () => {
     const b = await getPublishedJudgment(`pubverified-${tag}`)
     expect(b?.brief?.status).toBe('verified')
-    expect(b?.paragraphs).toHaveLength(1)
-    expect(b?.paragraphs[0].anchor).toBe('o1-p1')
+    expect(b?.outline).toEqual([{ index: 1, paragraphs: 1, firstPage: null }])
     expect(b?.audio?.durationSeconds).toBe(120)
+  })
+
+  it('serves one paragraph of a published judgment, and none of a hidden one', async () => {
+    const para = await getPublishedParagraph(`pubverified-${tag}`, 'o1-p1')
+    expect(para?.anchor).toBe('o1-p1')
+    expect(para?.number).toBe(1)
+    expect(await getPublishedParagraph(`hidden-${tag}`, 'o1-p1')).toBeNull()
+    expect(await getPublishedParagraph(`pubverified-${tag}`, 'o1-p99')).toBeNull()
   })
 
   it('withholds a brief that is still ingested even on a published judgment', async () => {

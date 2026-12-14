@@ -12,7 +12,7 @@ import type { Payload } from 'payload'
 import { extractText, getDocumentProxy } from 'unpdf'
 
 import { parseMetadata } from './metadata'
-import { cleanLines, parseJudgmentText, tidyOcr, type ParsedOpinion } from './scr'
+import { cleanLines, paragraphPages, parseJudgmentText, tidyOcr, type ParsedOpinion } from './scr'
 import { sensitiveSignals } from './sensitive'
 
 export const BUCKET = 'https://indian-supreme-court-judgments.s3.amazonaws.com'
@@ -113,13 +113,17 @@ export async function importJudgment(payload: Payload, dataPath: string, opts: I
   await payload.delete({ collection: 'paragraphs', where: byJudgment, ...sys })
   await payload.delete({ collection: 'opinions', where: byJudgment, ...sys })
 
+  const pages = paragraphPages(
+    text as string[],
+    opinions.flatMap((o) => o.paragraphs.map((p) => ({ anchor: `o${o.index}-p${p.number}`, text: tidyOcr(p.text) }))),
+  )
   let count = 0
   for (const o of opinions) {
     await payload.create({ collection: 'opinions', data: { judgment: judgment.id, index: o.index, kind: o.author === 'Order of the Court' ? 'per_curiam' : o.index === 1 ? 'majority' : 'concurring', label: o.author }, ...sys })
     for (const p of o.paragraphs) {
       await payload.create({
         collection: 'paragraphs',
-        data: { judgment: judgment.id, opinionIndex: o.index, number: p.number, anchor: `o${o.index}-p${p.number}`, text: tidyOcr(p.text) },
+        data: { judgment: judgment.id, opinionIndex: o.index, number: p.number, anchor: `o${o.index}-p${p.number}`, text: tidyOcr(p.text), page: pages.get(`o${o.index}-p${p.number}`) },
         ...sys,
       })
       count++
@@ -132,3 +136,23 @@ export async function importJudgment(payload: Payload, dataPath: string, opts: I
   return { id: judgment.id, slug: judgment.slug, title: judgment.title, opinions: opinions.length, paragraphs: count, notes }
 }
 
+
+/**
+ * Sets the PDF page of every paragraph of an already imported judgment without
+ * touching its text, so it also works on published (frozen) judgments.
+ */
+export async function backfillPages(payload: Payload, dataPath: string, opts: ImportOptions = {}) {
+  const found = await payload.find({ collection: 'judgments', where: { 'source.dataPath': { equals: dataPath } }, limit: 1, depth: 0, ...sys })
+  const judgment = found.docs[0]
+  if (!judgment) throw new Error(`${dataPath}: not imported`)
+  const year = dataPath.slice(0, 4)
+  const pdf = await cached(`${dataPath}_EN.pdf`, `${BUCKET}/data/pdf/year=${year}/english/${dataPath}_EN.pdf`, opts.cache)
+  const { text } = await extractText(await getDocumentProxy(new Uint8Array(pdf)), { mergePages: false })
+  const paras = await payload.find({ collection: 'paragraphs', where: { judgment: { equals: judgment.id } }, sort: ['opinionIndex', 'number'], depth: 0, pagination: false, ...sys })
+  const pages = paragraphPages(text as string[], paras.docs.map((p) => ({ anchor: p.anchor, text: p.text })))
+  for (const p of paras.docs) {
+    const page = pages.get(p.anchor)
+    if (page && page !== p.page) await payload.update({ collection: 'paragraphs', id: p.id, data: { page }, ...sys })
+  }
+  return { slug: judgment.slug, paragraphs: paras.docs.length, pages: (text as string[]).length }
+}

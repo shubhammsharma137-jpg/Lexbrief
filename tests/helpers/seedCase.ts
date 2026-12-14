@@ -24,6 +24,7 @@ export async function seedCase() {
         court: court.id,
         decisionDate: '2017-08-24',
         visibility,
+        sourceUrl: 'https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2017/english/2017_10_569_999_EN.pdf',
         citations: [
           { text: '(2017) 10 SCC 1', reporter: 'SCC' },
           { text: '2017 INSC 801', reporter: 'neutral' },
@@ -41,7 +42,7 @@ export async function seedCase() {
     for (const p of o.paragraphs)
       await payload.create({
         collection: 'paragraphs',
-        data: { judgment: j.id, opinionIndex: o.index, number: p.number, anchor: 'x', text: tidyOcr(p.text), isKey: o.index === 3 && p.number === 2 },
+        data: { judgment: j.id, opinionIndex: o.index, number: p.number, anchor: 'x', text: tidyOcr(p.text), isKey: o.index === 3 && p.number === 2, page: o.index * 10 + p.number },
         ...sys,
       })
   }

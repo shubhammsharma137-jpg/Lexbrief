@@ -2,10 +2,11 @@ import * as migration_20261212_124429_initial_schema from './20261212_124429_ini
 import * as migration_20261212_152450_content_model from './20261212_152450_content_model';
 import * as migration_20261212_153829_judgment_source from './20261212_153829_judgment_source';
 import * as migration_20261212_155138_judgment_presiding from './20261212_155138_judgment_presiding';
-import * as migration_20261212_200000_daily_fetch from './20261212_200000_daily_fetch';
 import * as migration_20261212_170000_search_index from './20261212_170000_search_index';
 import * as migration_20261212_180000_reader_auth_library from './20261212_180000_reader_auth_library';
 import * as migration_20261212_190000_consent_events from './20261212_190000_consent_events';
+import * as migration_20261212_200000_daily_fetch from './20261212_200000_daily_fetch';
+import * as migration_20261214_160108_paragraph_page from './20261214_160108_paragraph_page';
 
 export const migrations = [
   {
@@ -41,11 +42,16 @@ export const migrations = [
   {
     up: migration_20261212_190000_consent_events.up,
     down: migration_20261212_190000_consent_events.down,
-    name: '20261212_190000_consent_events'
+    name: '20261212_190000_consent_events',
   },
   {
     up: migration_20261212_200000_daily_fetch.up,
     down: migration_20261212_200000_daily_fetch.down,
     name: '20261212_200000_daily_fetch',
+  },
+  {
+    up: migration_20261214_160108_paragraph_page.up,
+    down: migration_20261214_160108_paragraph_page.down,
+    name: '20261214_160108_paragraph_page'
   },
 ];

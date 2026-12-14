@@ -26,3 +26,9 @@ export function parseParagraphAnchor(anchor: string): ParagraphRef | null {
 export function paragraphLabel(ref: ParagraphRef, opinionCount: number): string {
   return opinionCount > 1 ? `op. ${ref.opinionIndex}, para ${ref.number}` : `para ${ref.number}`
 }
+
+/** Link to the court's PDF, opened at a page when one is known. Only https sources. */
+export function pdfLink(url: string | null | undefined, page?: number | null): string | null {
+  if (!url || !/^https:\/\//.test(url)) return null
+  return page ? `${url}#page=${page}` : url
+}
