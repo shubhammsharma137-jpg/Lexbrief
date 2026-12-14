@@ -161,6 +161,15 @@ async function main() {
   else await payload.create({ collection: 'briefs', data: { ...PUTTASWAMY_BRIEF, judgment: putt }, ...sys })
   console.log(`brief      Puttaswamy (AI draft, ${PUTTASWAMY_KEY.length} key paragraphs)`)
 
+  // A local admin, only when .env asks for one (never committed).
+  const email = process.env.SEED_ADMIN_EMAIL
+  const password = process.env.SEED_ADMIN_PASSWORD
+  if (email && password) {
+    const found = await payload.find({ collection: 'staff', where: { email: { equals: email } }, limit: 1, ...sys })
+    if (!found.docs[0]) await payload.create({ collection: 'staff', data: { email, password, name: 'Local admin', role: 'admin' }, ...sys })
+    console.log(`staff      ${email} (admin, password from SEED_ADMIN_PASSWORD)`)
+  }
+
   process.exit(0)
 }
 

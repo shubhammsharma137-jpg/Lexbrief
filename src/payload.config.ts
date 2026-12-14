@@ -31,9 +31,13 @@ export default buildConfig({
   admin: {
     user: Staff.slug,
     meta: { titleSuffix: ' · LexBrief admin' },
+    // Light only for now (dark mode is deferred, D11); colours and fonts in (payload)/custom.scss.
+    theme: 'light',
     components: {
-      afterNavLinks: ['/components/admin/NavLinks#NavLinks'],
+      providers: ['/components/admin/AdminFonts#AdminFonts'],
+      beforeNavLinks: ['/components/admin/NavLinks#NavLinks'],
       views: {
+        dashboard: { Component: '/components/admin/Dashboard#Dashboard' },
         reviewQueue: { Component: '/components/admin/ReviewQueue#ReviewQueue', path: '/review-queue' },
         usageReport: { Component: '/components/admin/UsageReport#UsageReport', path: '/usage-report' },
       },

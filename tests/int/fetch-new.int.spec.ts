@@ -59,7 +59,8 @@ describe('fetchNewJudgments', () => {
       { dataPath: p('bad'), lastModified: day(0.5) },
     ]
     const asked: string[] = []
-    const briefsBefore = (await payload.count({ collection: 'briefs', ...sys })).totalDocs
+    // Other test files create briefs in parallel, so count only briefs for this run's cases.
+    const ours = { judgmentTitle: { like: tag } }
 
     const r = await fetchNewJudgments(payload, {
       now,
@@ -79,7 +80,7 @@ describe('fetchNewJudgments', () => {
     expect(run).toMatchObject({ summary: '2 imported, 1 failed, 1 deferred', found: 4, imported: 2, failed: 1, deferred: 1 })
     expect(run.log).toContain('FAILED no paragraphs found')
     // D10: a fetch drafts nothing.
-    expect((await payload.count({ collection: 'briefs', ...sys })).totalDocs).toBe(briefsBefore)
+    expect((await payload.count({ collection: 'briefs', where: ours, ...sys })).totalDocs).toBe(0)
   })
 
   it('logs a quiet day', async () => {

@@ -22,10 +22,17 @@ test.describe('Admin Panel', () => {
     await cleanupCase()
   })
 
-  test('can navigate to dashboard', async () => {
+  test('the dashboard is a worklist, not a grid of tiles', async () => {
     await page.goto('/admin')
     await expect(page).toHaveURL(/\/admin$/)
-    await expect(page.locator('span[title="Dashboard"]').first()).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Desk', level: 1 })).toBeVisible()
+    const counts = page.getByRole('navigation', { name: 'What needs attention' })
+    await expect(counts.getByRole('link', { name: /Waiting to be published/ })).toBeVisible()
+    const waiting = page.locator('section', { has: page.getByRole('heading', { name: 'Waiting to be published' }) })
+    await expect(waiting.getByRole('link', { name: 'Hidden case awaiting review' })).toBeVisible()
+    const all = page.locator('section', { has: page.getByRole('heading', { name: 'Everything' }) })
+    await expect(all.getByRole('link', { name: 'Judgments', exact: true })).toHaveAttribute('href', '/admin/collections/judgments')
+    await expect(page.locator('.dashboard__card-list')).toHaveCount(0)
   })
 
   test('can open the staff list', async () => {
@@ -47,7 +54,7 @@ test.describe('Admin Panel', () => {
     await page.request.post('/api/error-reports', { data: { judgment: judgmentId, anchor: 'o3-p2', message: 'Queue check: misread word' } })
 
     await page.goto('/admin')
-    await expect(page.getByRole('link', { name: 'Review queue' })).toHaveAttribute('href', '/admin/review-queue')
+    await expect(page.getByRole('link', { name: 'Review queue', exact: true })).toHaveAttribute('href', '/admin/review-queue')
     await page.goto('/admin/review-queue')
     await expect(page.getByRole('heading', { name: 'Review queue' })).toBeVisible()
     const waiting = page.locator('section', { has: page.getByRole('heading', { name: /Waiting to be published/ }) })
@@ -60,7 +67,7 @@ test.describe('Admin Panel', () => {
   test('can open the usage report from the nav', async () => {
     await page.goto('/admin')
     // The nav drawer may be collapsed at this viewport, so check the link and then follow its href.
-    await expect(page.getByRole('link', { name: 'Usage report' })).toHaveAttribute('href', '/admin/usage-report')
+    await expect(page.getByRole('link', { name: 'Usage report', exact: true })).toHaveAttribute('href', '/admin/usage-report')
     await page.goto('/admin/usage-report')
     await expect(page).toHaveURL(/\/admin\/usage-report$/)
     await expect(page.getByRole('heading', { name: 'Usage report' })).toBeVisible()
