@@ -1,11 +1,27 @@
-import Link from 'next/link'
+'use client'
 
-/** Extra admin nav entries for LexBrief's own staff views. */
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+
+const LINKS = [
+  { href: '/admin', label: 'Desk' },
+  { href: '/admin/review-queue', label: 'Review queue' },
+  { href: '/admin/usage-report', label: 'Usage report' },
+]
+
+/** LexBrief's own staff pages, above the collection groups in the sidebar. */
 export function NavLinks() {
+  const path = usePathname()
   return (
-    <div style={{ display: 'grid', gap: 6, marginTop: 16 }}>
-      <Link href="/admin/review-queue">Review queue</Link>
-      <Link href="/admin/usage-report">Usage report</Link>
-    </div>
+    <nav className="lb-nav" aria-label="Workspace">
+      {LINKS.map((l) => {
+        const current = l.href === '/admin' ? path === '/admin' : path?.startsWith(l.href)
+        return (
+          <Link key={l.href} href={l.href} className={current ? 'nav__link active' : 'nav__link'} aria-current={current ? 'page' : undefined}>
+            {l.label}
+          </Link>
+        )
+      })}
+    </nav>
   )
 }

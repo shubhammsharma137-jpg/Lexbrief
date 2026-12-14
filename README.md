@@ -50,6 +50,33 @@ Every morning at 07:00 IST (01:30 UTC) a Payload job lists the AWS mirror for ju
 - A judgment that is already published is never re-imported, because its paragraph text is frozen once readers can cite it (OV-10). Hide it first if it really needs re-parsing.
 - `tests/int/fetch-new.int.spec.ts` runs the selection, limit, logging and no-draft rules offline with a stubbed mirror.
 
+## Admin
+
+The admin is Payload's, restyled to match the reader site (`src/app/(payload)/custom.scss`). It uses the same warm paper ground and near-black text, oxblood for actions, square corners, and Hind and Noto Sans (served by next/font through `src/components/admin/AdminFonts.tsx`). It is light only for now.
+
+**`/admin` is the Desk**, a worklist that replaces Payload's grid of collection tiles (`src/components/admin/Dashboard.tsx`):
+
+- A strip of counts at the top. Each count links to its list:
+  - waiting to be published
+  - briefs to review
+  - open reader error reports
+  - audio being made
+  - audio jobs that failed
+- The first few rows of each queue, each with its status tag:
+  - Verified is solid green.
+  - AI draft is a dashed oxblood border.
+  - Import notes and sensitive flags are shown as tags.
+- Recently edited briefs.
+- A **System** panel showing:
+  - the last daily fetch;
+  - which translation and speech services are on, with a warning when a Sarvam key is missing;
+  - whether AI drafting is on.
+- **Everything**: every collection as a plain list, grouped as in the sidebar, with counts.
+
+The sidebar opens with the workspace pages (Desk, Review queue, Usage report) above the collection groups. The current page is marked with an oxblood bar.
+
+For a local admin account, set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in `.env` and run `npm run seed:dev`.
+
 ## Review queue
 
 **`/admin/review-queue`** (admin nav, staff only) is the reviewer's worklist, oldest first:
