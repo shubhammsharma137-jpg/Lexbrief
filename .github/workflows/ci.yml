@@ -59,3 +59,17 @@ jobs:
       - run: npm run test:e2e
         env:
           CI: 'true'
+
+  model-service:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: services/indic-models
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements-test.txt
+      - run: pytest -q
