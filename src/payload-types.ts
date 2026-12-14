@@ -114,9 +114,11 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
+    'ai-settings': AiSetting;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
+    'ai-settings': AiSettingsSelect<false> | AiSettingsSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -127,6 +129,7 @@ export interface Config {
   jobs: {
     tasks: {
       fetchNewJudgments: TaskFetchNewJudgments;
+      generateAudio: TaskGenerateAudio;
       inline: {
         input: unknown;
         output: unknown;
@@ -405,7 +408,12 @@ export interface Staff {
 export interface AudioBrief {
   id: number;
   judgment: number | Judgment;
+  language: 'en' | 'hi' | 'ta';
   url: string;
+  /**
+   * Fingerprint of the script and voice this audio was made from
+   */
+  scriptHash?: string | null;
   durationSeconds: number;
   voice?: string | null;
   /**
@@ -576,7 +584,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'fetchNewJudgments';
+        taskSlug: 'inline' | 'fetchNewJudgments' | 'generateAudio';
         taskID: string;
         input?:
           | {
@@ -609,7 +617,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'fetchNewJudgments') | null;
+  taskSlug?: ('inline' | 'fetchNewJudgments' | 'generateAudio') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -839,7 +847,9 @@ export interface BriefsSelect<T extends boolean = true> {
  */
 export interface AudioBriefsSelect<T extends boolean = true> {
   judgment?: T;
+  language?: T;
   url?: T;
+  scriptHash?: T;
   durationSeconds?: T;
   voice?: T;
   sentences?: T;
@@ -1054,6 +1064,61 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Services that translate and voice the audio brief. Only admins can see or change this page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-settings".
+ */
+export interface AiSetting {
+  id: number;
+  translation: {
+    provider: 'none' | 'selfHosted' | 'sarvam';
+    /**
+     * Where the LexBrief model service runs, e.g. http://models:8000 (see services/indic-models).
+     */
+    baseUrl?: string | null;
+    /**
+     * Sarvam model, e.g. sarvam-translate:v1 or mayura:v1
+     */
+    model?: string | null;
+    /**
+     * Sarvam API subscription key, or the token the self-hosted service expects (if it has one).
+     */
+    apiKey?: string | null;
+    apiKeyRemove?: boolean | null;
+    apiKeyStored?: string | null;
+  };
+  speech: {
+    provider: 'none' | 'selfHosted' | 'sarvam';
+    /**
+     * Where the LexBrief model service runs, e.g. http://models:8000 (see services/indic-models).
+     */
+    baseUrl?: string | null;
+    /**
+     * Sarvam model, e.g. bulbul:v3 or bulbul:v4-flash
+     */
+    model?: string | null;
+    /**
+     * Audio is made in each of these once a brief is verified. Hindi and Tamil need translation turned on.
+     */
+    languages: ('en' | 'hi' | 'ta')[];
+    /**
+     * Speaker name, e.g. anand (Sarvam)
+     */
+    voiceEn?: string | null;
+    voiceHi?: string | null;
+    voiceTa?: string | null;
+    /**
+     * Sarvam API subscription key, or the token the self-hosted service expects (if it has one).
+     */
+    apiKey?: string | null;
+    apiKeyRemove?: boolean | null;
+    apiKeyStored?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
@@ -1070,6 +1135,39 @@ export interface PayloadJobsStat {
     | null;
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-settings_select".
+ */
+export interface AiSettingsSelect<T extends boolean = true> {
+  translation?:
+    | T
+    | {
+        provider?: T;
+        baseUrl?: T;
+        model?: T;
+        apiKey?: T;
+        apiKeyRemove?: T;
+        apiKeyStored?: T;
+      };
+  speech?:
+    | T
+    | {
+        provider?: T;
+        baseUrl?: T;
+        model?: T;
+        languages?: T;
+        voiceEn?: T;
+        voiceHi?: T;
+        voiceTa?: T;
+        apiKey?: T;
+        apiKeyRemove?: T;
+        apiKeyStored?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1100,6 +1198,18 @@ export interface TaskFetchNewJudgments {
   output: {
     imported?: number | null;
     failed?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskGenerateAudio".
+ */
+export interface TaskGenerateAudio {
+  input: {
+    briefId: number;
+  };
+  output: {
+    summary?: string | null;
   };
 }
 /**

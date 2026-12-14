@@ -26,7 +26,7 @@ beforeAll(async () => {
     ids[key] = j.id
     await payload.create({ collection: 'paragraphs', data: { judgment: j.id, opinionIndex: 1, number: 1, anchor: 'x', text: `${key} paragraph` }, ...sys })
     await payload.create({ collection: 'briefs', data: { judgment: j.id, status, summary: `${key} summary` }, ...sys })
-    await payload.create({ collection: 'audio-briefs', data: { judgment: j.id, url: 'https://example.test/a.mp3', durationSeconds: 120 }, ...sys })
+    await payload.create({ collection: 'audio-briefs', data: { judgment: j.id, language: 'en', url: 'https://example.test/a.mp3', durationSeconds: 120 }, ...sys })
   }
   await mk('hidden', 'hidden', 'verified')
   await mk('pubverified', 'published', 'verified')
@@ -57,7 +57,7 @@ describe('published-only access', () => {
     const b = await getPublishedJudgment(`pubverified-${tag}`)
     expect(b?.brief?.status).toBe('verified')
     expect(b?.outline).toEqual([{ index: 1, paragraphs: 1, firstPage: null }])
-    expect(b?.audio?.durationSeconds).toBe(120)
+    expect(b?.audio[0]?.durationSeconds).toBe(120)
   })
 
   it('serves one paragraph of a published judgment, and none of a hidden one', async () => {

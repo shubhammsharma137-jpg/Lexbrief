@@ -52,3 +52,7 @@ node_modules/
 # gstack scratch
 /.gstack/
 /.cache/
+
+# Python
+__pycache__/
+.pytest_cache/

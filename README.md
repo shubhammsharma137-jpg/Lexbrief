@@ -64,6 +64,32 @@ Publishing is still the `visibility` field on the case. Drafting a brief with AI
 
 Staff see totals at **`/admin/usage-report`** (linked in the admin nav): readers who came back within a week, and cases finished in under ten minutes. These are the memo's 29 January 2027 checks. `tests/int/events.int.spec.ts` covers the consent rule and the report query on fixture events.
 
+## AI services: translation and speech
+
+The audio brief is made in the background once a reviewer marks a brief **Verified** and it has an audio script. Only reviewed text is ever read aloud.
+
+Choose the services in the admin under **Settings → AI services** (admins only):
+
+| Setting | Options |
+|---|---|
+| Translation (English script → Hindi, Tamil) | Off, **Self-hosted** (IndicTrans2), **Sarvam** (`sarvam-translate:v1` or `mayura:v1`) |
+| Speech | Off, **Self-hosted** (Indic Parler-TTS), **Sarvam** (`bulbul:v3` or `bulbul:v4-flash`) |
+| Languages | English, Hindi, Tamil (Hindi and Tamil need translation on) |
+| Voices | A speaker name per language |
+
+Pick a service, paste its key, save: the next verified brief uses it. Keys are encrypted (AES-256-GCM, from `AI_KEYS_SECRET` or `PAYLOAD_SECRET`) and never sent back to the browser; the form shows "•••• saved". Switching between self-hosted and Sarvam needs no code change (`src/lib/ai/providers.ts`).
+
+How a brief becomes audio (`src/lib/ai/audio.ts`):
+
+1. The English script is split into sentences, without breaking on "v.", "J.", "Art." and initials.
+2. Each sentence is translated (Hindi, Tamil) and voiced separately, so the player can highlight the sentence being read.
+3. The clips are joined with a short pause into one WAV, with each sentence's start and end recorded.
+4. The file goes to `MEDIA_DIR` (served at `/media/...`) and an audio-brief row is saved per language. A language whose script and voice have not changed is skipped.
+
+Run it: set `ENABLE_MEDIA_JOBS=true` on one server (the queue runs every minute), or make audio now with `npm run audio:make -- <judgment slug>`. The judgment page shows a language switch when there is audio in more than one language.
+
+The open-source models run as their own container: see [services/indic-models](services/indic-models/README.md) (`docker compose --profile models up -d models`). Audio is stored on the server's disk for now; S3-compatible storage (Cloudflare R2, Backblaze B2) plugs into `src/lib/storage.ts`.
+
 ## Reader pages
 
 | Page | What it shows |

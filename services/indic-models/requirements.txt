@@ -1,0 +1,9 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic>=2.9,<3
+numpy<2.3
+soundfile==0.12.1
+transformers==4.46.1
+sentencepiece==0.2.0
+IndicTransToolkit==1.0.3
+parler-tts @ git+https://github.com/huggingface/parler-tts.git@v0.2.2

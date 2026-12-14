@@ -8,6 +8,8 @@ import sharp from 'sharp'
 import { FetchRuns } from './collections/FetchRuns'
 import { Media } from './collections/Media'
 import { fetchNewJudgments } from './lib/import/fetch-new'
+import { generateAudio } from './lib/ai/audio'
+import { AiSettings } from './globals/AiSettings'
 import { Staff } from './collections/Staff'
 import { AudioBriefs, Briefs, ErrorReports } from './collections/content/Briefs'
 import { Judgments, Opinions, Paragraphs } from './collections/content/Judgments'
@@ -56,6 +58,7 @@ export default buildConfig({
     Staff,
     Media,
   ],
+  globals: [AiSettings],
   editor: lexicalEditor(),
   jobs: {
     // The daily Supreme Court fetch (D1). 01:30 UTC is 07:00 in India. Only the server
@@ -74,9 +77,27 @@ export default buildConfig({
           return { output: { imported: r.imported.length, failed: r.failed.length } }
         },
       },
+      {
+        // Audio for a brief that has just been verified (queued by the Briefs hook).
+        slug: 'generateAudio',
+        retries: 2,
+        inputSchema: [{ name: 'briefId', type: 'number', required: true }],
+        outputSchema: [{ name: 'summary', type: 'text' }],
+        handler: async ({ input, req }) => {
+          const results = await generateAudio(req.payload, input.briefId)
+          const failed = results.filter((r) => r.status === 'failed')
+          if (failed.length) throw new Error(failed.map((f) => `${f.language}: ${f.error}`).join('; '))
+          return { output: { summary: results.map((r) => `${r.language} ${r.status}`).join(', ') || 'speech is off' } }
+        },
+      },
     ],
-    autoRun: [{ cron: '0 * * * *', queue: 'daily' }],
-    shouldAutoRun: () => process.env.ENABLE_DAILY_FETCH === 'true',
+    // ENABLE_DAILY_FETCH runs the daily fetch; ENABLE_MEDIA_JOBS makes audio every minute.
+    // Dev servers and tests set neither, so they never fetch or call a paid service.
+    autoRun: [
+      ...(process.env.ENABLE_DAILY_FETCH === 'true' ? [{ cron: '0 * * * *', queue: 'daily' }] : []),
+      ...(process.env.ENABLE_MEDIA_JOBS === 'true' ? [{ cron: '* * * * *', queue: 'media' }] : []),
+    ],
+    shouldAutoRun: () => process.env.ENABLE_DAILY_FETCH === 'true' || process.env.ENABLE_MEDIA_JOBS === 'true',
   },
   // Some judgment paragraphs are very long (Puttaswamy, Chandrachud J., para 134 runs
   // to ~115,000 characters of comparative law), well past the 40,000 default.

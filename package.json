@@ -24,7 +24,8 @@
     "import:sc": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/import-sc.ts",
     "seed:dev": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/seed-dev.ts",
     "fetch:new": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/fetch-new.ts",
-    "backfill:pages": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/backfill-pages.ts"
+    "backfill:pages": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/backfill-pages.ts",
+    "audio:make": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/make-audio.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.96.0",

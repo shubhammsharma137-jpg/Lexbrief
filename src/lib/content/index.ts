@@ -27,7 +27,8 @@ export type JudgmentBundle = {
   outline: OpinionOutline[]
   keyParagraphs: Paragraph[]
   brief: Brief | null
-  audio: AudioBrief | null
+  /** One per language, English first. */
+  audio: AudioBrief[]
 }
 
 export async function getPublishedJudgment(slug: string): Promise<JudgmentBundle | null> {
@@ -50,7 +51,7 @@ export async function getPublishedJudgment(slug: string): Promise<JudgmentBundle
       ...reader,
     }),
     p.find({ collection: 'briefs', where: byJudgment, depth: 0, limit: 1, ...reader }),
-    p.find({ collection: 'audio-briefs', where: byJudgment, depth: 0, limit: 1, ...reader }),
+    p.find({ collection: 'audio-briefs', where: byJudgment, depth: 0, limit: 10, ...reader }),
   ])
 
   const outline = new Map<number, OpinionOutline>()
@@ -66,7 +67,7 @@ export async function getPublishedJudgment(slug: string): Promise<JudgmentBundle
     outline: [...outline.values()],
     keyParagraphs: keyParagraphs.docs,
     brief: briefs.docs[0] ?? null,
-    audio: audio.docs[0] ?? null,
+    audio: [...audio.docs].sort((a, b) => ['en', 'hi', 'ta'].indexOf(a.language) - ['en', 'hi', 'ta'].indexOf(b.language)),
   }
 }
 

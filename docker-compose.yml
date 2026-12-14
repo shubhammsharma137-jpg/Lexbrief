@@ -18,5 +18,21 @@ services:
       timeout: 3s
       retries: 10
 
+  # Open-source translation and speech (services/indic-models). Not started by default:
+  #   docker compose --profile models up -d models
+  # then set Settings -> AI services to Self-hosted with URL http://localhost:8000.
+  models:
+    profiles: ['models']
+    build: ./services/indic-models
+    restart: unless-stopped
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
+      SERVICE_TOKEN: ${MODEL_SERVICE_TOKEN:-}
+    ports:
+      - '8000:8000'
+    volumes:
+      - models-cache:/models-cache
+
 volumes:
   pgdata:
+  models-cache:

@@ -7,6 +7,7 @@ import * as migration_20261212_180000_reader_auth_library from './20261212_18000
 import * as migration_20261212_190000_consent_events from './20261212_190000_consent_events';
 import * as migration_20261212_200000_daily_fetch from './20261212_200000_daily_fetch';
 import * as migration_20261214_160108_paragraph_page from './20261214_160108_paragraph_page';
+import * as migration_20261214_162001_ai_settings_audio_languages from './20261214_162001_ai_settings_audio_languages';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261214_160108_paragraph_page.up,
     down: migration_20261214_160108_paragraph_page.down,
-    name: '20261214_160108_paragraph_page'
+    name: '20261214_160108_paragraph_page',
+  },
+  {
+    up: migration_20261214_162001_ai_settings_audio_languages.up,
+    down: migration_20261214_162001_ai_settings_audio_languages.down,
+    name: '20261214_162001_ai_settings_audio_languages'
   },
 ];

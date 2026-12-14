@@ -5,12 +5,33 @@ import { useEffect, useRef, useState } from 'react'
 import { formatDuration } from '@/lib/content/format'
 
 type Sentence = { text: string; start: number; end: number }
+type Track = { language: string; label: string; url: string; duration: number; sentences: Sentence[] }
 type Props = { audio: { url: string; duration: number; sentences: Sentence[] } | null }
 
 const SPEEDS = [1, 1.25, 1.5, 1.75, 2]
 
+/** The audio brief in each language it was made in; the reader picks one. */
+export function AudioBrief({ tracks }: { tracks: Track[] }) {
+  const [lang, setLang] = useState(tracks[0]?.language ?? 'en')
+  const track = tracks.find((t) => t.language === lang) ?? tracks[0] ?? null
+  return (
+    <div>
+      {tracks.length > 1 && (
+        <div className="lang-switch" role="group" aria-label="Audio language">
+          {tracks.map((t) => (
+            <button key={t.language} type="button" aria-pressed={t.language === track?.language} lang={t.language} onClick={() => setLang(t.language)}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+      )}
+      <AudioPlayer key={track?.language ?? 'none'} audio={track} />
+    </div>
+  )
+}
+
 /** Two-minute audio brief with a sentence-synced transcript (R12: per-sentence timings). */
-export function AudioBrief({ audio }: Props) {
+function AudioPlayer({ audio }: Props) {
   const ref = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
   const [time, setTime] = useState(0)

@@ -54,16 +54,42 @@ export const Briefs: CollectionConfig = {
         return data
       },
     ],
+    afterChange: [
+      // A verified brief gets its audio made in the background (queue "media"): only
+      // reviewed text is ever read aloud. Editing the script of a verified brief
+      // makes it again.
+      async ({ doc, previousDoc, req, operation }) => {
+        if (doc.status !== 'verified' || !doc.audioScript?.trim()) return doc
+        const changed = operation === 'create' || previousDoc?.status !== 'verified' || previousDoc?.audioScript !== doc.audioScript
+        if (changed && !req.context?.skipAudio) {
+          await req.payload.jobs.queue({ task: 'generateAudio', queue: 'media', input: { briefId: doc.id }, req })
+        }
+        return doc
+      },
+    ],
   },
 }
 
 export const AudioBriefs: CollectionConfig = {
   slug: 'audio-briefs',
-  admin: { useAsTitle: 'id', group: 'Cases' },
+  admin: { useAsTitle: 'url', group: 'Cases', defaultColumns: ['judgment', 'language', 'durationSeconds', 'updatedAt'] },
+  indexes: [{ fields: ['judgment', 'language'], unique: true }],
   access: { read: childOfJudgmentRead, create: isStaff, update: isStaff, delete: isAdmin },
   fields: [
-    { name: 'judgment', type: 'relationship', relationTo: 'judgments', required: true, unique: true },
+    { name: 'judgment', type: 'relationship', relationTo: 'judgments', required: true, index: true },
+    {
+      name: 'language',
+      type: 'select',
+      required: true,
+      defaultValue: 'en',
+      options: [
+        { label: 'English', value: 'en' },
+        { label: 'Hindi', value: 'hi' },
+        { label: 'Tamil', value: 'ta' },
+      ],
+    },
     { name: 'url', type: 'text', required: true },
+    { name: 'scriptHash', type: 'text', admin: { readOnly: true, description: 'Fingerprint of the script and voice this audio was made from' } },
     { name: 'durationSeconds', type: 'number', required: true },
     { name: 'voice', type: 'text' },
     {

@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { getReader } from '@/lib/auth/session'
 import { getPublishedJudgment } from '@/lib/content'
 import { getConsent } from '@/lib/events'
+import { LANGUAGE_NAMES } from '@/lib/ai/config'
 import { isSaved, listNotes } from '@/lib/library'
 import { citeText } from '@/lib/content/cite'
 import { benchSize, formatDate, primaryCitation } from '@/lib/content/format'
@@ -102,7 +103,15 @@ export default async function JudgmentPage({ params }: Props) {
 
       <div className="reader-grid">
         <div>
-          <AudioBrief audio={audio ? { url: audio.url, duration: audio.durationSeconds, sentences: (audio.sentences as { text: string; start: number; end: number }[] | null) ?? [] } : null} />
+          <AudioBrief
+            tracks={audio.map((a) => ({
+              language: a.language,
+              label: LANGUAGE_NAMES[a.language],
+              url: a.url,
+              duration: a.durationSeconds,
+              sentences: (a.sentences as { text: string; start: number; end: number }[] | null) ?? [],
+            }))}
+          />
 
           <ReaderTabs
             tabs={[
