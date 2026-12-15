@@ -41,11 +41,11 @@ export default async function TrackPage({ params }: Props) {
           <p className="empty">No case in this track has been published yet.</p>
         ) : (
           <ol className="casebook">
-            {items.map((item) => {
+            {items.map((item, i) => {
               const s = statuses.get(item.judgment.id)
               return (
                 <li key={item.judgment.id}>
-                  <CaseRow item={item} statusLabel={s ? BRIEF_STATUS_LABELS[s] : 'Text only'} />
+                  <CaseRow item={item} number={i + 1} statusLabel={s ? BRIEF_STATUS_LABELS[s] : 'Text only'} />
                 </li>
               )
             })}

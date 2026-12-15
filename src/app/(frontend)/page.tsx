@@ -49,10 +49,11 @@ export default async function HomePage() {
           </p>
         ) : (
           <ol className="casebook">
-            {items.slice(0, 6).map((item) => (
+            {items.slice(0, 6).map((item, i) => (
               <li key={item.judgment.id}>
                 <CaseRow
                   item={item}
+                  number={i + 1}
                   statusLabel={(() => {
                     const s = statuses.get(item.judgment.id)
                     return s ? BRIEF_STATUS_LABELS[s] : null

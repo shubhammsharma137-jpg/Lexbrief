@@ -444,7 +444,8 @@ a:visited {
 }
 
 .section {
-  padding: var(--space-2xl) 0;
+  /* Block only: .section is used together with .wrap, which owns the side margins. */
+  padding-block: var(--space-2xl);
 }
 
 .section-head {
