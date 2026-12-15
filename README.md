@@ -115,7 +115,12 @@ How a brief becomes audio (`src/lib/ai/audio.ts`):
 
 Run it: set `ENABLE_MEDIA_JOBS=true` on one server (the queue runs every minute), or make audio now with `npm run audio:make -- <judgment slug>`. The judgment page shows a language switch when there is audio in more than one language.
 
-The open-source models run as their own container: see [services/indic-models](services/indic-models/README.md) (`docker compose --profile models up -d models`). Audio is stored on the server's disk for now; S3-compatible storage (Cloudflare R2, Backblaze B2) plugs into `src/lib/storage.ts`.
+The open-source models run as their own container: see [services/indic-models](services/indic-models/README.md) (`docker compose --profile models up -d models`). Audio is stored on the server's disk by default (`MEDIA_DIR`). To use a bucket instead (Cloudflare R2, Backblaze B2 or AWS S3), set `MEDIA_STORAGE=s3` with `S3_ENDPOINT`, `S3_BUCKET` and the two key variables (`src/lib/storage.ts`):
+
+- **With `MEDIA_PUBLIC_URL`** (the bucket's public or custom domain), players fetch audio straight from the bucket.
+- **Without it**, `/media/...` reads the object from the bucket, so a private bucket works too.
+
+Files already made keep the URL they were saved with.
 
 ## Reader pages
 

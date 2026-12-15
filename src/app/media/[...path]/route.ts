@@ -1,8 +1,9 @@
-import { readMedia } from '@/lib/storage'
+import { CONTENT_TYPES as TYPES, readMedia } from '@/lib/storage'
 
-const TYPES: Record<string, string> = { wav: 'audio/wav', mp3: 'audio/mpeg', ogg: 'audio/ogg' }
-
-/** Serves generated audio from MEDIA_DIR, with range requests so players can seek. */
+/**
+ * Serves generated audio from the media store (local disk, or the bucket when it has
+ * no public URL), with range requests so players can seek.
+ */
 export async function GET(req: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const key = (await params).path.join('/')
   const type = TYPES[key.split('.').pop() ?? '']
