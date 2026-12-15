@@ -152,6 +152,14 @@ The open-source models run as their own container: see [services/indic-models](s
 
 Files already made keep the URL they were saved with.
 
+
+**Legal translation check.** `services/indic-models/eval/milpac_eval.py` scores the translation models on legal text from MILPaC: 1,185 English→Hindi and 897 English→Tamil sentences from Acts, Competition Commission FAQs and intellectual-property texts. It reports chrF++ and BLEU. MILPaC is CC BY-NC-SA 4.0, so it is used only to measure, never to train. InLegalTrans is reported for reference only, because it was trained on 80% of MILPaC. Run it on Hugging Face Jobs (one A10G, about $1):
+
+```
+cd services/indic-models/eval
+hf jobs uv run --secrets HF_TOKEN milpac_eval.py
+```
+
 ## Reader pages
 
 | Page | What it shows |

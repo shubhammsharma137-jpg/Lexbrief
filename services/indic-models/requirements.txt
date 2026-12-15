@@ -1,3 +1,7 @@
+# CPU builds, installed first in the Dockerfile; pinned here so no dependency upgrades
+# them to a CUDA build (which adds about 8 GB of GPU libraries).
+torch==2.5.1
+torchaudio==2.5.1
 fastapi==0.115.6
 uvicorn[standard]==0.34.0
 pydantic>=2.9,<3
