@@ -25,7 +25,8 @@
     "seed:dev": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/seed-dev.ts",
     "fetch:new": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/fetch-new.ts",
     "backfill:pages": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/backfill-pages.ts",
-    "audio:make": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/make-audio.ts"
+    "audio:make": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/make-audio.ts",
+    "tidy:judges": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/tidy-judges.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.21.0",

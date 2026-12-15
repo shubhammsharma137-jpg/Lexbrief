@@ -267,6 +267,10 @@ export interface Judge {
 export interface Subject {
   id: number;
   name: string;
+  /**
+   * One or two sentences for the topic page, e.g. what the doctrine is about
+   */
+  description?: string | null;
   slug: string;
   updatedAt: string;
   createdAt: string;
@@ -990,6 +994,7 @@ export interface JudgesSelect<T extends boolean = true> {
  */
 export interface SubjectsSelect<T extends boolean = true> {
   name?: T;
+  description?: T;
   slug?: T;
   updatedAt?: T;
   createdAt?: T;

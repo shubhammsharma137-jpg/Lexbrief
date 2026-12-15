@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import { parseMetadata, titleCaseName } from '@/lib/import/metadata'
+import { cleanCoram, dedupeJudges, parseMetadata, sameJudge, titleCaseName } from '@/lib/import/metadata'
 import { cleanLines, paragraphPages, parseJudgmentText, splitOpinions, tidyOcr } from '@/lib/import/scr'
 import { sensitiveSignals } from '@/lib/import/sensitive'
 
@@ -127,5 +127,39 @@ describe('paragraphPages', () => {
       { anchor: 'o1-p14', text: 'Words that never appear in the report at all, anywhere' },
     ])
     expect(map.get('o1-p14')).toBe(2)
+  })
+})
+
+describe('cleanCoram: OCR text in old reports (real strings from the court metadata)', () => {
+  it('keeps the judge and drops the case title or page header that ran into the name', () => {
+    expect(cleanCoram(['B.P. Jeevan Reddy Bommai and Ors. V. Union of India and Ors. March 11'], 'S.R. Bommai v. Union of India')).toEqual(['B.P. Jeevan Reddy'])
+    expect(cleanCoram(['C.A. Vaidyialingam Na Th & Ors. V. Sta Te of Punjab & Anrs. (With'], 'I.C. Golak Nath v. State of Punjab')).toEqual(['C.A. Vaidyialingam'])
+    expect(
+      cleanCoram(['Sir Syed Fazl Ali 88 Supreme Court Reports [1950) A.K.Gopalan Ti. the State of Madras. Union of India : Intervener. [shrl Halulal Kania C.J.'], 'A.K. Gopalan v. State of Madras'),
+    ).toEqual(['Syed Fazl Ali'])
+  })
+
+  it('splits entries that hold several judges and drops fragments that are not names', () => {
+    expect(cleanCoram(['1994 [s. Ratnavel Pandian;a.M .. Ahmadi', 'Yogeshwar Dayal and B.P. Jeevan Reddy', 'J.T.]'])).toEqual([
+      'S. Ratnavel Pandian',
+      'A.M. Ahmadi',
+      'Yogeshwar Dayal',
+      'B.P. Jeevan Reddy',
+    ])
+  })
+
+  it('lists each judge once, keeping the fuller spelling of an OCR variant', () => {
+    const gopalan = ['Harilal Jekisundas Kania', 'M. Patanjali Sastri', 'Mehr Chand Mahajan', 'Bijan Kumar Mukherjea', 'Sudhi Ranjan Das', 'Syed Fazl Ali', 'Saiyid Fazl Ali', "L'Atanjali Sastri", 'Mehr Chand Mahajan']
+    expect(dedupeJudges(gopalan)).toEqual(['Harilal Jekisundas Kania', 'M. Patanjali Sastri', 'Mehr Chand Mahajan', 'Bijan Kumar Mukherjea', 'Sudhi Ranjan Das', 'Saiyid Fazl Ali'])
+  })
+
+  it('does not merge different judges with similar surnames', () => {
+    expect(sameJudge('K. Ramaswamy', 'V. Ramaswami')).toBe(false)
+    expect(sameJudge('Kuldip Singh', 'Aparesh Kumar Singh')).toBe(false)
+    expect(sameJudge('Y.V. Chandrachud', 'D.Y. Chandrachud')).toBe(false)
+  })
+
+  it('leaves clean modern names alone', () => {
+    expect(cleanCoram(['J.S. KHEHAR*', ' JASTI CHELAMESWAR', 'S.A. BOBDE'])).toEqual(['J.S. Khehar', 'Jasti Chelameswar', 'S.A. Bobde'])
   })
 })

@@ -37,10 +37,10 @@ export default async function HomePage() {
       <section className="section wrap" aria-labelledby="track-title">
         <div className="section-head">
           <div>
-            <p className="eyebrow">Study track</p>
+            <p className="eyebrow">Playlist</p>
             <h2 id="track-title">{track?.track.title ?? 'Constitutional Law'}</h2>
           </div>
-          {items.length > 0 && <Link href={`/tracks/${TRACK}`}>All {items.length} cases</Link>}
+          {items.length > 0 && <Link href={`/playlists/${TRACK}`}>All {items.length} cases</Link>}
         </div>
         {items.length === 0 ? (
           <p className="empty">

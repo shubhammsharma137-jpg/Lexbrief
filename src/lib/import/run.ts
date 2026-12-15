@@ -19,7 +19,7 @@ export const BUCKET = 'https://indian-supreme-court-judgments.s3.amazonaws.com'
 const CACHE = path.resolve('.cache/sc')
 const sys = { overrideAccess: true } as const
 
-const slugify = (s: string) =>
+export const slugify = (s: string) =>
   s
     .toLowerCase()
     .normalize('NFKD')
@@ -45,7 +45,7 @@ async function cached(name: string, url: string, useCache = true): Promise<Buffe
   return buf
 }
 
-async function upsertBySlug<T extends 'courts' | 'judges'>(payload: Payload, collection: T, slug: string, data: Record<string, unknown>) {
+export async function upsertBySlug<T extends 'courts' | 'judges'>(payload: Payload, collection: T, slug: string, data: Record<string, unknown>) {
   const found = await payload.find({ collection, where: { slug: { equals: slug } }, limit: 1, depth: 0, ...sys })
   if (found.docs[0]) return found.docs[0].id as number
   const created = await payload.create({ collection, data: { ...data, slug } as never, ...sys })

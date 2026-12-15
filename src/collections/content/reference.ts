@@ -40,7 +40,12 @@ export const Subjects: CollectionConfig = {
   slug: 'subjects',
   admin: { useAsTitle: 'name', group: 'Reference' },
   access: staffWrite,
-  fields: [{ name: 'name', type: 'text', required: true }, slugField],
+  labels: { singular: 'Topic', plural: 'Topics' },
+  fields: [
+    { name: 'name', type: 'text', required: true },
+    { name: 'description', type: 'textarea', admin: { description: 'One or two sentences for the topic page, e.g. what the doctrine is about' } },
+    slugField,
+  ],
 }
 
 export const Statutes: CollectionConfig = {
@@ -57,11 +62,13 @@ export const Statutes: CollectionConfig = {
 
 export const Tracks: CollectionConfig = {
   slug: 'tracks',
+  // Readers see these as "Playlists" (/playlists); the slug stays for existing links and data.
+  labels: { singular: 'Playlist', plural: 'Playlists' },
   admin: { useAsTitle: 'title', group: 'Reader' },
   access: staffWrite,
   fields: [
     { name: 'title', type: 'text', required: true },
-    { name: 'subject', type: 'relationship', relationTo: 'subjects' },
+    { name: 'subject', type: 'relationship', relationTo: 'subjects', label: 'Topic' },
     { name: 'description', type: 'textarea' },
     {
       name: 'items',

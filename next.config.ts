@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
     ],
   },
   output: 'standalone',
+  // Study tracks became Playlists; keep old links and bookmarks working.
+  async redirects() {
+    return [{ source: '/tracks/:slug', destination: '/playlists/:slug', permanent: true }]
+  },
   // Standalone tracing copies sharp's .node file but not the libvips shared
   // libraries beside it, so image handling fails at runtime. Include them.
   outputFileTracingIncludes: {

@@ -3,7 +3,9 @@ import Link from 'next/link'
 
 import { getReader } from '@/lib/auth/session'
 import { getConsent, NOTICE_VERSION } from '@/lib/events'
+import { BrowseTabs } from './components/BrowseTabs'
 import { ConsentPrompt } from './components/ConsentPrompt'
+import { HeaderSearch } from './components/HeaderSearch'
 import { SessionStart } from './components/SessionStart'
 import { Hind, Noto_Sans } from 'next/font/google'
 
@@ -55,13 +57,8 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
             <Link href="/" className="wordmark" aria-label="LexBrief home">
               Lex<b>Brief</b>
             </Link>
-            <nav className="nav" aria-label="Main">
-              <Link className="nav-link" href="/">
-                Home
-              </Link>
-              <Link className="nav-link" href="/tracks/constitutional-law">
-                Tracks
-              </Link>
+            <HeaderSearch />
+            <div className="header-account">
               {reader ? (
                 <Link className="btn btn-secondary" href="/library">
                   Library
@@ -71,8 +68,9 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
                   Sign in
                 </Link>
               )}
-            </nav>
+            </div>
           </div>
+          <BrowseTabs />
         </header>
         {askConsent && <ConsentPrompt />}
         {consent?.usageEvents && <SessionStart />}
@@ -93,10 +91,16 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
                 <h2>Study</h2>
                 <ul>
                   <li>
-                    <Link href="/tracks/constitutional-law">Constitutional Law track</Link>
+                    <Link href="/playlists">Playlists</Link>
                   </li>
                   <li>
-                    <Link href="/">Search judgments</Link>
+                    <Link href="/topics">Topics</Link>
+                  </li>
+                  <li>
+                    <Link href="/judges">Judges</Link>
+                  </li>
+                  <li>
+                    <Link href="/cases">All cases</Link>
                   </li>
                 </ul>
               </div>

@@ -164,13 +164,33 @@ hf jobs uv run --secrets HF_TOKEN milpac_eval.py
 
 | Page | What it shows |
 |---|---|
-| `/` | Search box and the Constitutional Law track |
-| `/tracks/[slug]` | The track as a casebook list, published cases only |
+| `/` | **All** tab: search box and the Constitutional Law playlist |
+| `/courts`, `/courts/[slug]` | **Courts** tab: each court with its published cases (filterable) and the judges most often on its benches |
+| `/judges`, `/judges/[slug]` | **Judges** tab: an index by surname (or by number of cases), name search, and each judge's cases with "Often on the bench with" |
+| `/cases` | **Cases** tab: every published judgment, filtered by court, judge, topic, statute, year range, Verified briefs only and With audio, sorted newest, oldest or A–Z |
+| `/playlists`, `/playlists/[slug]` | **Playlists** tab: curated cases in study order (stored as `tracks`; old `/tracks/*` links redirect) |
+| `/topics`, `/topics/[slug]` | **Topics** tab: areas of law with their playlists and cases |
+| `/account` | **Account** tab: sign in or create an account; signed in, your library summary, privacy setting and sign out |
 | `/judgments/[slug]` | Running head, BEFORE line, a **Full judgment (PDF)** button, the AI draft / Verified stamp, audio brief (or "coming soon"), tabs for Brief, Judgment (opinion outline and "go to a paragraph"), Cited and Ask, case details, copy citation, report an error |
-| `/search?q=` | Full-text search over published cases with highlighted snippets; a citation such as `(1978) 1 SCC 248` or `2017 INSC 801` redirects to its case |
+| `/search?q=&type=` | Search from the header, with a scope. **All** shows matching topics, playlists, judges and courts above full-text results; **Cases** is full text only; Courts, Judges, Playlists and Topics open that tab with the query. A citation such as `(1978) 1 SCC 248` or `2017 INSC 801` goes straight to its case |
 | `/sign-in` | Reader sign-in and sign-up (`?new=1`); Google appears when its keys are set |
 | `/library` | The reader's saved cases with note counts |
 | `/sources`, `/privacy` | Sources and licence; what is kept |
+
+Filters are plain GET forms, so every filtered list has its own URL and works without JavaScript. Each filter in use shows as a chip that removes it.
+
+**Browse API.** The same data, as JSON, published cases only:
+
+```
+GET /api/browse/cases?q=&court=&judge=&topic=&statute=&from=&to=&verified=1&audio=1&sort=newest|oldest|title&page=&limit=
+GET /api/browse/courts[?slug=]
+GET /api/browse/judges[?slug=|?q=&court=&sort=name|cases]
+GET /api/browse/topics[?slug=]
+GET /api/browse/playlists[?topic=&q=]
+GET /api/browse/filters
+```
+
+All of it is read from `src/lib/content/browse.ts`, which builds one index with access control on. Each request checks a fingerprint (count and last update of each collection), so a case a reviewer publishes is listed at once.
 
 The judgment page does not carry the full text: for Puttaswamy that was about 0.8 MB of text before the page's own data, and is now about 55 KB. The full judgment opens as the court's PDF in a new tab. Paragraph links use the anchor scheme (`#o1-p185`) and open just that paragraph in a sheet (a bottom sheet on phones), loaded from `GET /api/paragraph?slug=…&anchor=…`, with **Read in the PDF, page N** to see it in context. Brief pinpoints, search results, notes and shared links all work this way.
 
@@ -187,9 +207,9 @@ The first visit to `/admin` asks you to create the first staff account (an admin
 | `paragraphs` | Numbered paragraphs. Anchor = opinion index + number (`o2-p14`), because numbering restarts in each opinion. |
 | `briefs` | The structured brief (summary, facts, issues, holding, ratio, obiter, audio script). One `status`: Ingested → AI draft → In review → Verified → Flagged. Every save is versioned (audit log). |
 | `audio-briefs` | The two-minute audio and its per-sentence timings. |
-| `tracks` | Ordered study tracks, e.g. Constitutional Law. |
+| `tracks` | Playlists: ordered cases on one line of doctrine, e.g. Constitutional Law, with a topic. |
 | `error-reports` | "Report an error" submissions from readers; staff only can read them. |
-| `courts`, `judges`, `subjects`, `statutes` | Reference data. |
+| `courts`, `judges`, `subjects`, `statutes` | Reference data. `subjects` are shown to readers as **Topics** and have a short description. |
 
 **Publication rule:** reader pages, search, Ask and the sitemap read only through `src/lib/content`. It queries with access control on, so readers never see a hidden judgment, its paragraphs, audio, or a brief that is not "AI draft" or "Verified". `tests/int/content-access.int.spec.ts` checks this.
 
@@ -202,6 +222,8 @@ npm run import:sc -- 2017_10_569_999:k-s-puttaswamy-v-union-of-india-2017
 ```
 
 The importer downloads the metadata and PDF (cached in `.cache/sc`), extracts the text, removes running heads, page numbers and margin letters, and splits it into opinions and numbered paragraphs. Numbering restarts in each opinion, and quoted clauses numbered "1." are not mistaken for paragraphs. The judgment lands **hidden**, with an "Ingested" brief. Notes for the reviewer (paragraph-number gaps from OCR, sensitive-case signals) are stored on the judgment in the admin. Re-running replaces the paragraphs.
+
+Judge names come from the court's Coram field. In old reports that field is OCR text, so names run into the case title or a page header ("B.P. Jeevan Reddy Bommai and Ors. V. Union of India"), several judges share one entry, and one judge can appear twice in different spellings. The importer cleans this (`cleanCoram` in `src/lib/import/metadata.ts`). For judges imported before that, `npm run tidy:judges -- dry-run` shows what would change and `npm run tidy:judges` fixes the benches and removes judge records nothing uses. It changes bench links only, never judgment text.
 
 Puttaswamy, for example, imports as 7 parts (six opinions and the Order of the Court) with 481 paragraphs.
 

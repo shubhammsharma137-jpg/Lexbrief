@@ -192,7 +192,9 @@ components:
 
 ## Layout
 
-- **Top bar:** a 36px `{colors.dark}` strip with the court and source note on the left. Under it, a 64px white header: wordmark left, navigation right (Home, Tracks, Library), and one oxblood "Sign in" button.
+- **Top bar:** a 36px `{colors.dark}` strip with the court and source note on the left. Under it, a 64px white header: wordmark left, the scoped search (All / Cases / Courts / Judges / Playlists / Topics) from 768px up, and one oxblood "Sign in" button (Library when signed in).
+- **Browse tabs** (decided 15 Dec 2026, replacing Home / Tracks in the header): a row under the header, hairline above, with All · Courts · Judges · Cases · Playlists · Topics · Account in Hind 600 14px, muted; the current tab in text colour with a 2px oxblood underline, like the judgment tabs. It is a `nav` of links with `aria-current`, not a tablist. On phones it scrolls sideways with a soft right edge and keeps the current tab in view. It does not stick, so the judgment page keeps its two sticky layers.
+- **Filters:** a closed "Filter and sort" panel (white, 1px rule, no radius) under the page head; filters in use show above it as square chips (1px ink border) that remove themselves, plus "Clear all".
 - **Phone (<640px):** single column, 20px margins, ¶ numbers in a 28px hanging gutter. At most two sticky layers: the tab strip and the bottom bar (Save · Note · Cite · Share, which takes in the mini-player while audio plays).
 - **Tablet (640–1023px):** one 62ch column with ¶ numbers in the left margin.
 - **Desktop (≥1024px):** a 68ch reading column plus a 280px right column (actions, then Ask), separated by a hairline. The player docks under the case header.

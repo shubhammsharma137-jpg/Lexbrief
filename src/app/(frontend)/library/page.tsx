@@ -35,7 +35,7 @@ export default async function LibraryPage() {
           <div className="empty">
             <p>Nothing saved yet. Open a case and choose &ldquo;Save to library&rdquo;.</p>
             <p>
-              <Link href="/tracks/constitutional-law">Start with the Constitutional Law track</Link>
+              <Link href="/playlists/constitutional-law">Start with the Constitutional Law playlist</Link>
             </p>
           </div>
         ) : (
