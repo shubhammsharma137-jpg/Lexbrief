@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+import { CourtDrawing } from '../components/CourtDrawing'
+
 import { listCourts } from '@/lib/content/browse'
 
 export const metadata: Metadata = { title: 'Courts' }
@@ -32,10 +34,10 @@ export default async function CourtsPage({ searchParams }: Props) {
           <p className="empty">No court matches &ldquo;{q}&rdquo;.</p>
         ) : (
           <ol className="casebook">
-            {courts.map((c, i) => (
+            {courts.map((c) => (
               <li key={c.slug}>
-                <Link className="case-row" href={`/courts/${c.slug}`}>
-                  <span className="case-num">{String(i + 1).padStart(2, '0')}</span>
+                <Link className="case-row case-row-court" href={`/courts/${c.slug}`}>
+                  <CourtDrawing slug={c.slug} name={c.name} />
                   <span className="case-title">{c.name}</span>
                   <span className="case-side tnum">
                     {c.cases} {c.cases === 1 ? 'case' : 'cases'}

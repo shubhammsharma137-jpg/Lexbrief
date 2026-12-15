@@ -3,6 +3,7 @@ import config from '@/payload.config'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { GET } from '@/app/api/browse/[kind]/route'
+import { initialsOf } from '@/app/(frontend)/components/JudgeAvatar'
 import {
   caseFiltersQuery,
   clearBrowseCache,
@@ -78,6 +79,7 @@ afterAll(async () => {
   for (const c of ['audio-briefs', 'briefs'] as const) await payload.delete({ collection: c, where: { judgment: { in: judgmentIds } }, ...sys })
   await payload.delete({ collection: 'judgments', where: { slug: { like: tag } }, ...sys })
   await payload.delete({ collection: 'judges', where: { slug: { like: tag } }, ...sys })
+  await payload.delete({ collection: 'media', where: { alt: { like: tag } }, ...sys })
   for (const c of ['subjects', 'statutes', 'courts'] as const) await payload.delete({ collection: c, where: { slug: { like: tag } }, ...sys })
   clearBrowseCache()
 })
@@ -197,5 +199,29 @@ describe('/api/browse', () => {
   it('never lists a hidden judgment', async () => {
     const { body } = await call(`cases?court=${court}&limit=100`)
     expect(body.cases.map((c: { slug: string }) => c.slug)).not.toContain(`hidden-${tag}`)
+  })
+})
+
+// A 1×1 PNG, enough for an upload.
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
+
+describe('judge portraits', () => {
+  it('shows initials for a judge without a portrait', async () => {
+    expect((await getJudge(`desai-${tag}`))?.portrait).toBeNull()
+    expect(['O. Chinnappa Reddy', 'Y.V. Chandrachud', 'S. Murtaza Fazal Ali', 'Kania'].map(initialsOf)).toEqual(['OR', 'YC', 'SA', 'K'])
+  })
+
+  it('refuses a portrait without its credit, licence and source', async () => {
+    const media = await payload.create({ collection: 'media', data: { alt: `Portrait ${tag}` }, file: { data: PNG, mimetype: 'image/png', name: `p-${tag}.png`, size: PNG.length }, ...sys })
+    await expect(payload.update({ collection: 'judges', id: ids.desai, data: { portrait: media.id }, ...sys })).rejects.toThrow(/credit|licence|source/i)
+    await payload.update({
+      collection: 'judges',
+      id: ids.desai,
+      data: { portrait: media.id, portraitCredit: 'Photo: Test', portraitLicence: 'cc-by-sa-4.0', portraitSource: 'https://commons.wikimedia.org/wiki/File:Test.png' },
+      ...sys,
+    })
+    const judge = await getJudge(`desai-${tag}`)
+    expect(judge?.portrait).toMatchObject({ credit: 'Photo: Test', licence: 'cc-by-sa-4.0', alt: `Portrait ${tag}` })
+    expect(judge?.portrait?.url).toMatch(/^\/api\/media\/file\/.+\.png$/)
   })
 })

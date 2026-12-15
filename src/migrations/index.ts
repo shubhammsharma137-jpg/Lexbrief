@@ -10,6 +10,7 @@ import * as migration_20261214_160108_paragraph_page from './20261214_160108_par
 import * as migration_20261214_162001_ai_settings_audio_languages from './20261214_162001_ai_settings_audio_languages';
 import * as migration_20261215_091836_ai_drafting from './20261215_091836_ai_drafting';
 import * as migration_20261215_111222_browse_tabs from './20261215_111222_browse_tabs';
+import * as migration_20261215_113022_judge_portraits from './20261215_113022_judge_portraits';
 
 export const migrations = [
   {
@@ -70,6 +71,11 @@ export const migrations = [
   {
     up: migration_20261215_111222_browse_tabs.up,
     down: migration_20261215_111222_browse_tabs.down,
-    name: '20261215_111222_browse_tabs'
+    name: '20261215_111222_browse_tabs',
+  },
+  {
+    up: migration_20261215_113022_judge_portraits.up,
+    down: migration_20261215_113022_judge_portraits.down,
+    name: '20261215_113022_judge_portraits'
   },
 ];

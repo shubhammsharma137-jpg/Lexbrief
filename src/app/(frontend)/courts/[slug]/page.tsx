@@ -3,7 +3,9 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { caseFiltersQuery, filterOptions, findCases, getCourt, listJudges, parseCaseFilters } from '@/lib/content/browse'
+import { BenchGrid } from '../../components/BenchGrid'
 import { CaseFilters } from '../../components/CaseFilters'
+import { CourtDrawing } from '../../components/CourtDrawing'
 import { CaseList } from '../../components/CaseList'
 import { Pager } from '../../components/Pager'
 
@@ -27,6 +29,7 @@ export default async function CourtPage({ params, searchParams }: Props) {
   return (
     <>
       <header className="page-head wrap">
+        <CourtDrawing slug={slug} name={court.name} className="page-head-drawing" />
         <p className="eyebrow">Court</p>
         <h1>{court.name}</h1>
         <p className="standfirst tnum">
@@ -53,13 +56,7 @@ export default async function CourtPage({ params, searchParams }: Props) {
           <h2 id="court-judges">Most often on the bench</h2>
           <Link href={`/judges?court=${slug}`}>All {judges.length} judges</Link>
         </div>
-        <ul className="name-list">
-          {judges.slice(0, 8).map((j) => (
-            <li key={j.slug}>
-              <Link href={`/judges/${j.slug}`}>{j.name}</Link> <span className="tnum">{j.cases}</span>
-            </li>
-          ))}
-        </ul>
+        <BenchGrid judges={judges.slice(0, 8).map((j) => ({ slug: j.slug, name: j.name, portrait: j.portrait, note: `${j.cases} ${j.cases === 1 ? 'case' : 'cases'}` }))} />
       </section>
     </>
   )

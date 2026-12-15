@@ -62,6 +62,18 @@ test.describe('Browse tabs', () => {
     await expect(page.getByRole('link', { name: e2eCase.title })).toBeVisible()
   })
 
+  test('courts and judges have their drawing and tiles, in symmetrical rows', async ({ page }) => {
+    await page.goto('/courts/supreme-court-of-india')
+    await expect(page.getByRole('img', { name: 'Line drawing of the Supreme Court of India building' })).toBeVisible()
+    const cells = page.locator('.bench-grid li')
+    await expect(cells.first()).toBeVisible()
+    // Every cell in the grid is the same width, so rows line up.
+    const widths = await cells.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)))
+    expect(new Set(widths).size).toBe(1)
+    // A judge without a portrait shows initials, never a broken image.
+    await expect(page.locator('.bench-grid .judge-avatar').first()).toHaveText(/^[A-Z]{1,2}$/)
+  })
+
   test('old track links go to the playlist', async ({ request }) => {
     const res = await request.get('/tracks/constitutional-law', { maxRedirects: 0 })
     expect(res.status()).toBe(308)

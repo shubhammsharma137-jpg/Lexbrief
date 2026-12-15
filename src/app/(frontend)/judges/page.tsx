@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { type JudgeSummary, listCourts, listJudges } from '@/lib/content/browse'
+import { JudgeAvatar } from '../components/JudgeAvatar'
 
 export const metadata: Metadata = { title: 'Judges' }
 export const dynamic = 'force-dynamic'
@@ -87,7 +88,8 @@ export default async function JudgesPage({ searchParams }: Props) {
               <ul className="casebook">
                 {list.map((j) => (
                   <li key={j.slug}>
-                    <Link className="case-row case-row-plain" href={`/judges/${j.slug}`}>
+                    <Link className="case-row case-row-avatar" href={`/judges/${j.slug}`}>
+                      <JudgeAvatar name={j.name} portrait={j.portrait} size={48} />
                       <span className="case-title">{j.name}</span>
                       <span className="case-side tnum">
                         {j.cases} {j.cases === 1 ? 'case' : 'cases'}

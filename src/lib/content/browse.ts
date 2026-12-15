@@ -16,7 +16,7 @@ import type { BriefStatus } from './status'
 import { primaryCitation } from './format'
 
 const reader = { overrideAccess: false } as const
-const SOURCES = ['judgments', 'courts', 'judges', 'subjects', 'statutes', 'tracks', 'briefs', 'audio-briefs', 'opinions'] as const
+const SOURCES = ['judgments', 'courts', 'judges', 'subjects', 'statutes', 'tracks', 'briefs', 'audio-briefs', 'opinions', 'media'] as const
 
 export const SORTS = ['newest', 'oldest', 'title'] as const
 export type CaseSort = (typeof SORTS)[number]
@@ -39,7 +39,9 @@ export type CaseCard = {
 }
 
 export type CourtSummary = Ref & { shortName: string; cases: number; judges: number; from: number | null; to: number | null }
-export type JudgeSummary = Ref & { court: Ref | null; cases: number; wrote: number; from: number | null; to: number | null }
+/** A portrait staff have added with its credit and licence; without one, readers see initials. */
+export type Portrait = { url: string; alt: string; credit: string; licence: string; source: string; width: number | null; height: number | null }
+export type JudgeSummary = Ref & { court: Ref | null; cases: number; wrote: number; from: number | null; to: number | null; portrait: Portrait | null }
 export type TopicSummary = Ref & { description: string | null; cases: number; playlists: number }
 export type PlaylistSummary = Ref & { description: string | null; topic: Ref | null; cases: number; total: number; from: number | null; to: number | null }
 export type StatuteSummary = Ref & { cases: number }
@@ -103,7 +105,7 @@ async function buildIndex(): Promise<Index> {
       select: { slug: true, title: true, citations: true, decisionDate: true, court: true, bench: true, subjects: true, statutes: true },
     }),
     p.find({ collection: 'courts', ...all }),
-    p.find({ collection: 'judges', ...all }),
+    p.find({ collection: 'judges', ...all, depth: 1 }),
     p.find({ collection: 'subjects', ...all }),
     p.find({ collection: 'statutes', ...all }),
     p.find({ collection: 'tracks', ...all }),
@@ -179,6 +181,7 @@ async function buildIndex(): Promise<Index> {
         cases: mine.length,
         wrote: authored.get(j.slug)?.size ?? 0,
         ...span(mine.map((k) => k.year)),
+        portrait: portraitOf(j),
       }
     })
     .filter((j) => j.cases > 0)
@@ -216,6 +219,16 @@ async function buildIndex(): Promise<Index> {
     .sort((a, b) => a.name.localeCompare(b.name))
 
   return { cases, courts: courtList, judges: judgeList, topics: topicList, playlists, statutes: statuteList, authored }
+}
+
+function portraitOf(j: { name: string; portrait?: unknown; portraitCredit?: string | null; portraitLicence?: string | null; portraitSource?: string | null }): Portrait | null {
+  const m = j.portrait as { url?: string | null; alt?: string; width?: number | null; height?: number | null } | null | undefined
+  // A portrait shows only with all of its credit line: the admin requires it, this guards older rows.
+  if (!m || typeof m !== 'object' || !m.url || !j.portraitCredit || !j.portraitLicence || !j.portraitSource) return null
+  // Payload prefixes its own files with the server URL; keep only the path so the page
+  // works on any host and next/image treats it as a local file.
+  const own = m.url.match(/^https?:\/\/[^/]+(\/api\/media\/file\/.*)$/)
+  return { url: own ? own[1] : m.url, alt: m.alt || `Portrait of ${j.name}`, credit: j.portraitCredit, licence: j.portraitLicence, source: j.portraitSource, width: m.width ?? null, height: m.height ?? null }
 }
 
 /** Judges sort by surname, as in a reporter's index: "K. Subba Rao" under R, "D.Y. Chandrachud" under C. */

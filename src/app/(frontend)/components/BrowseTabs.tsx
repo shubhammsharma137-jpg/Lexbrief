@@ -4,14 +4,16 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 
-const TABS = [
-  { href: '/', label: 'All', match: (p: string) => p === '/' || p.startsWith('/search') },
-  { href: '/courts', label: 'Courts', match: (p: string) => p.startsWith('/courts') },
-  { href: '/judges', label: 'Judges', match: (p: string) => p.startsWith('/judges') },
-  { href: '/cases', label: 'Cases', match: (p: string) => p.startsWith('/cases') || p.startsWith('/judgments') },
-  { href: '/playlists', label: 'Playlists', match: (p: string) => p.startsWith('/playlists') || p.startsWith('/tracks') },
-  { href: '/topics', label: 'Topics', match: (p: string) => p.startsWith('/topics') },
-  { href: '/account', label: 'Account', match: (p: string) => ['/account', '/library', '/sign-in'].some((x) => p.startsWith(x)) },
+import { Icon, type IconName } from './Icon'
+
+const TABS: { href: string; label: string; icon: IconName; match: (p: string) => boolean }[] = [
+  { href: '/', label: 'All', icon: 'all', match: (p: string) => p === '/' || p.startsWith('/search') },
+  { href: '/courts', label: 'Courts', icon: 'court', match: (p: string) => p.startsWith('/courts') },
+  { href: '/judges', label: 'Judges', icon: 'judge', match: (p: string) => p.startsWith('/judges') },
+  { href: '/cases', label: 'Cases', icon: 'case', match: (p: string) => p.startsWith('/cases') || p.startsWith('/judgments') },
+  { href: '/playlists', label: 'Playlists', icon: 'playlist', match: (p: string) => p.startsWith('/playlists') || p.startsWith('/tracks') },
+  { href: '/topics', label: 'Topics', icon: 'topic', match: (p: string) => p.startsWith('/topics') },
+  { href: '/account', label: 'Account', icon: 'account', match: (p: string) => ['/account', '/library', '/sign-in'].some((x) => p.startsWith(x)) },
 ]
 
 /**
@@ -37,7 +39,8 @@ export function BrowseTabs() {
             return (
               <li key={t.href}>
                 <Link href={t.href} aria-current={current ? 'page' : undefined}>
-                  {t.label}
+                  <Icon name={t.icon} size={18} />
+                  <span>{t.label}</span>
                 </Link>
               </li>
             )

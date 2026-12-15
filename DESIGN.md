@@ -195,44 +195,7 @@ components:
 - **Top bar:** a 36px `{colors.dark}` strip with the court and source note on the left. Under it, a 64px white header: wordmark left, the scoped search (All / Cases / Courts / Judges / Playlists / Topics) from 768px up, and one oxblood "Sign in" button (Library when signed in).
 - **Browse tabs** (decided 15 Dec 2026, replacing Home / Tracks in the header): a row under the header, hairline above, with All · Courts · Judges · Cases · Playlists · Topics · Account in Hind 600 14px, muted; the current tab in text colour with a 2px oxblood underline, like the judgment tabs. It is a `nav` of links with `aria-current`, not a tablist. On phones it scrolls sideways with a soft right edge and keeps the current tab in view. It does not stick, so the judgment page keeps its two sticky layers.
 - **Filters:** a closed "Filter and sort" panel (white, 1px rule, no radius) under the page head; filters in use show above it as square chips (1px ink border) that remove themselves, plus "Clear all".
-- **Phone (<640px):** single column, 20px margins, ¶ numbers in a 28px hanging gutter. At most two sticky layers: the tab strip and the bottom bar (Save · Note · Cite · Share, which takes in the mini-player while audio plays).
-- **Tablet (640–1023px):** one 62ch column with ¶ numbers in the left margin.
-- **Desktop (≥1024px):** a 68ch reading column plus a 280px right column (actions, then Ask), separated by a hairline. The player docks under the case header.
-- **Page heads:** a centred eyebrow, title and one-line standfirst on `{colors.ground}`, with 72px above on desktop. No photographic heroes.
-- **Panels:** forms, the cite sheet and the Ask box sit in white `{colors.surface}` panels with a 1px `{colors.rule}` border and no radius.
-- **Footer:** `{colors.dark}`, wordmark, one line on what LexBrief is, the "research aid, not legal advice" disclaimer, and links (Privacy, Report an error, Sources).
-- Rhythm: 24px between brief sections, each opened by a hairline and a side-head. The track page is a casebook contents list: rows at least 64px tall, separated by hairlines.
-
-## Elevation & Depth
-
-None. Depth comes from the paper/white contrast, hairlines, and the dark frame at top and bottom. No box shadows and no glows.
-
-## Shapes
-
-Square. Buttons, fields, panels, stamps and sheets use `{rounded.none}`. Only the play button is round (`{rounded.full}`).
-
-## Components
-
-- **Running head:** primary citation (left, text) and court (right, muted), Hind 13px, hairline below.
-- **BEFORE line:** "BEFORE:" in Hind 600, then the judges as the reporter lists them (CJI first, ending "JJ."), then the decision date. On phones it collapses to "Nine-judge bench ▸", a button with `aria-expanded`.
-- **Side-heads:** Held / Ratio / Obiter / Facts / Issues in Hind 600 15px, sentence case, above a hairline.
-- **Verification stamp:** a 1.5px `{colors.verified}` ruled box with a small solid square and "Verified by Adv. <name> · <date>" (name only with written consent; otherwise "Verified by a legal reviewer"). The draft variant is a dashed muted box reading "AI draft · not yet reviewed". Not interactive.
-- **Key-paragraph mark:** `{colors.key-tint}` background, a 2px `{colors.primary}` bar 8px left of the text, ¶ number in oxblood 600. Same everywhere it appears.
-- **Player:** a 48px oxblood play button, tabular time, a 2px progress line, ±10s skip, speed select (1x–2x).
-- **Transcript:** current sentence washed in `{colors.highlight}`; follows the audio until the reader scrolls, then "Back to now". Tapping a sentence seeks to it.
-- **Tabs:** Brief · Judgment · Cited · Ask in Hind 600 14px. Selected: text colour plus a 2px oxblood underline. ARIA tablist with arrow keys.
-- **Buttons:** primary is solid oxblood with white uppercase-free label; secondary is a 1px ink outline; quiet is an underlined text button. All at least 44px tall. Focus-visible draws a 2px `{colors.primary}` outline at 2px offset; disabled is 45% opacity.
-- **Fields:** visible label above in Hind 600 13px (never a placeholder as label), white fill, `{colors.rule}` border, 16px text, `{colors.control}` border on focus. Errors show an `{colors.error}` border and hint.
-- **Alerts:** a 2px top rule in the state colour on `{colors.surface}`.
-- **Casebook row:** number (tabular, muted), short title (Hind 600 18px), audio length on the right, and citation plus one-line holding beneath (Noto Sans 15px, muted).
-
-## Do's and Don'ts
-
-- Do: keep colour to two meanings: oxblood for action, green for human-checked.
-- Do: put the case text and Play before any tool on a phone; keep sticky layers to two.
-- Do: theme ::selection, the caret, focus rings and underlines from these tokens.
-- Do: use real case text in every screen, test and story. No lorem ipsum, no invented cases.
-- Do: keep every touch target at least 44×44px.
-- Don't: load a serif face, use photographic heroes, stock imagery of gavels or scales, gradients, shadows or rounded cards.
-- Don't: colour-code brief sections. Sections are told apart by side-heads.
-- Don't: copy the reference template's layout, imagery or text. Only its colours are used.
+- **Icons** (decided 15 Dec 2026): LexBrief's own monoline set in `components/Icon.tsx`: 24px grid, 1.5px stroke, square ends and mitred corners to match the square UI, drawn in `currentColor`. Muted in the tab strip, oxblood on the current tab and on hover. Icons sit beside a word, never replace it. No gavels or scales: the court is a colonnade, the judge a figure with the two bands of court dress.
+- **Judges:** every judge has a square tile, 40 / 48 / 64 / 112px. Without a portrait it shows the initials (first and last word, Hind 600) on white with a 1px rule and a 3px oxblood foot. With a portrait the photo fills the same square (`object-position: 50% 20%`), so mixed rows line up. A portrait needs a credit, a licence (public domain, CC0, CC BY or CC BY-SA, or permission) and a source link before it saves, and its credit shows under it on the judge's page. Court website photos are not licensed for reuse, so they are never used.
+- **Courts:** a line drawing of the building in the icon style, symmetrical about its centre line (`components/CourtDrawing.tsx`): 200–240px wide centred above the court's page head, 96px in the courts list. Courts without their own drawing get a generic colonnaded front. Drawings, not photographs, keep the "no photographic heroes" rule.
+- **Bench grid:** judges on court and judge pages sit in equal white cells (tile, name, one line of detail), two across on phones and four from 768px. A short last row is centred, so the grid stays symmetrical with any number of judges.

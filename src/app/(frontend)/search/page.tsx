@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+
+import { Icon } from '../components/Icon'
 import { redirect } from 'next/navigation'
 
 import { searchCatalogue } from '@/lib/content/browse'
@@ -28,6 +30,8 @@ function Snippet({ text }: { text: string }) {
     </>
   )
 }
+
+const GROUP_ICONS = { Topics: 'topic', Playlists: 'playlist', Judges: 'judge', Courts: 'court' } as const
 
 export default async function SearchPage({ searchParams }: Props) {
   const sp = await searchParams
@@ -75,7 +79,10 @@ export default async function SearchPage({ searchParams }: Props) {
           <div className="catalogue-groups">
             {groups.map(([label, items]) => (
               <div key={label}>
-                <h2 className="sidehead">{label}</h2>
+                <h2 className="sidehead sidehead-icon">
+                  <Icon name={GROUP_ICONS[label]} size={18} />
+                  {label}
+                </h2>
                 <ul className="name-list name-list-stack">
                   {items.map((it) => (
                     <li key={it.href}>

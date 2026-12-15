@@ -177,6 +177,8 @@ hf jobs uv run --secrets HF_TOKEN milpac_eval.py
 | `/library` | The reader's saved cases with note counts |
 | `/sources`, `/privacy` | Sources and licence; what is kept |
 
+**Judges and courts.** Each judge shows a square tile with their initials. Staff can add a portrait in the admin (Judges → Portrait), but only with a credit, a licence and a link to the source; the credit is shown under the photo. Use photos you may republish, such as Wikimedia Commons files under CC BY or CC BY-SA. Photos from court websites are not licensed for reuse. Courts are shown as line drawings of their buildings (`CourtDrawing.tsx`); a new court gets a generic front until it has its own drawing.
+
 Filters are plain GET forms, so every filtered list has its own URL and works without JavaScript. Each filter in use shows as a chip that removes it.
 
 **Browse API.** The same data, as JSON, published cases only:
@@ -209,7 +211,7 @@ The first visit to `/admin` asks you to create the first staff account (an admin
 | `audio-briefs` | The two-minute audio and its per-sentence timings. |
 | `tracks` | Playlists: ordered cases on one line of doctrine, e.g. Constitutional Law, with a topic. |
 | `error-reports` | "Report an error" submissions from readers; staff only can read them. |
-| `courts`, `judges`, `subjects`, `statutes` | Reference data. `subjects` are shown to readers as **Topics** and have a short description. |
+| `courts`, `judges`, `subjects`, `statutes` | Reference data. Judges can carry a licensed portrait (with credit, licence and source). `subjects` are shown to readers as **Topics** and have a short description. |
 
 **Publication rule:** reader pages, search, Ask and the sitemap read only through `src/lib/content`. It queries with access control on, so readers never see a hidden judgment, its paragraphs, audio, or a brief that is not "AI draft" or "Verified". `tests/int/content-access.int.spec.ts` checks this.
 

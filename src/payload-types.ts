@@ -257,8 +257,38 @@ export interface Judge {
   name: string;
   court?: (number | null) | Court;
   slug: string;
+  portrait?: (number | null) | Media;
+  /**
+   * Shown under the photo, e.g. "Photo: Jane Doe"
+   */
+  portraitCredit?: string | null;
+  portraitLicence?:
+    ('public-domain' | 'cc0' | 'cc-by-4.0' | 'cc-by-sa-4.0' | 'cc-by-3.0' | 'cc-by-sa-3.0' | 'permission') | null;
+  /**
+   * Where the file came from, e.g. its Wikimedia Commons page
+   */
+  portraitSource?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  alt: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -529,25 +559,6 @@ export interface AiUsage {
   costInr?: number | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: number;
-  alt: string;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -985,6 +996,10 @@ export interface JudgesSelect<T extends boolean = true> {
   name?: T;
   court?: T;
   slug?: T;
+  portrait?: T;
+  portraitCredit?: T;
+  portraitLicence?: T;
+  portraitSource?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
-import { caseFiltersQuery, filterOptions, findCases, getJudge, parseCaseFilters } from '@/lib/content/browse'
+import { caseFiltersQuery, filterOptions, findCases, getJudge, listJudges, parseCaseFilters } from '@/lib/content/browse'
+import { BenchGrid } from '../../components/BenchGrid'
+import { JudgeAvatar, PortraitCredit } from '../../components/JudgeAvatar'
 import { CaseFilters } from '../../components/CaseFilters'
 import { CaseList } from '../../components/CaseList'
 import { Pager } from '../../components/Pager'
@@ -21,7 +22,8 @@ export default async function JudgePage({ params, searchParams }: Props) {
   const judge = await getJudge(slug)
   if (!judge) notFound()
   const filters = { ...parseCaseFilters(await searchParams), judge: slug }
-  const [result, options, all] = await Promise.all([findCases(filters), filterOptions(), findCases({ judge: slug }, 10_000)])
+  const [result, options, all, everyone] = await Promise.all([findCases(filters), filterOptions(), findCases({ judge: slug }, 10_000), listJudges()])
+  const bySlug = new Map(everyone.map((j) => [j.slug, j]))
   const action = `/judges/${slug}`
 
   // Who this judge sat with most often, across all their published cases.
@@ -34,6 +36,10 @@ export default async function JudgePage({ params, searchParams }: Props) {
   return (
     <>
       <header className="page-head wrap">
+        <figure className="page-head-figure">
+          <JudgeAvatar name={judge.name} portrait={judge.portrait} size={112} />
+          {judge.portrait && <PortraitCredit portrait={judge.portrait} />}
+        </figure>
         <p className="eyebrow">Judge{judge.court ? ` · ${judge.court.name}` : ''}</p>
         <h1>{judge.name}</h1>
         <p className="standfirst tnum">
@@ -61,16 +67,9 @@ export default async function JudgePage({ params, searchParams }: Props) {
           <div className="section-head">
             <h2 id="judge-colleagues">Often on the bench with</h2>
           </div>
-          <ul className="name-list">
-            {colleagues.map((c) => (
-              <li key={c.slug}>
-                <Link href={`/judges/${c.slug}`}>{c.name}</Link>{' '}
-                <span className="tnum">
-                  {c.n} {c.n === 1 ? 'case' : 'cases'}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <BenchGrid
+            judges={colleagues.map((c) => ({ slug: c.slug, name: c.name, portrait: bySlug.get(c.slug)?.portrait ?? null, note: `${c.n} ${c.n === 1 ? 'case' : 'cases'} together` }))}
+          />
         </section>
       )}
     </>

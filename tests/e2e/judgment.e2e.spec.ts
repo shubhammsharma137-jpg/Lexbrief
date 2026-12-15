@@ -36,6 +36,8 @@ test.describe('Student studies a case', () => {
     await expect(page).not.toHaveURL(/#o3-p2/)
 
     // A shared paragraph link opens the sheet on load; numbering restarts in every opinion.
+    // Arrive from another page, as a shared link does, so this is a full load and not a hash change.
+    await page.goto('/cases')
     await page.goto(`/judgments/${e2eCase.slug}#o2-p1`)
     await expect(page.getByRole('dialog')).toContainText('I have had the benefit of reading')
     await page.keyboard.press('Escape')
@@ -61,16 +63,21 @@ test.describe('Student studies a case', () => {
 
   test('arrow keys move between tabs', async ({ page }) => {
     await page.goto(`/judgments/${e2eCase.slug}`)
-    await page.getByRole('tab', { name: 'Brief' }).focus()
-    await page.keyboard.press('ArrowRight')
-    await expect(page.getByRole('tab', { name: 'Judgment' })).toBeFocused()
+    // Keys pressed before React has hydrated the tabs do nothing, so retry until it has.
+    await expect(async () => {
+      await page.getByRole('tab', { name: 'Brief' }).focus()
+      await page.keyboard.press('ArrowRight')
+      await expect(page.getByRole('tab', { name: 'Judgment' })).toBeFocused({ timeout: 1000 })
+    }).toPass({ timeout: 15000 })
     await expect(page.getByRole('tab', { name: 'Judgment' })).toHaveAttribute('aria-selected', 'true')
   })
 
   test('search finds the case by its text and a citation opens it', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('searchbox').fill('Nine judges assembled')
-    await page.getByRole('button', { name: 'Search' }).click()
+    // The home page's own search box (the header has a second one from 768px up).
+    const home = page.getByRole('main')
+    await home.getByRole('searchbox').fill('Nine judges assembled')
+    await home.getByRole('button', { name: 'Search' }).click()
     await expect(page).toHaveURL(/\/search\?q=/)
     const hit = page.getByRole('link').filter({ hasText: e2eCase.title })
     await expect(hit).toBeVisible()
