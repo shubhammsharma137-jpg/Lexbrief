@@ -75,6 +75,8 @@ The admin is Payload's, restyled to match the reader site (`src/app/(payload)/cu
 
 The sidebar opens with the workspace pages (Desk, Review queue, Usage report) above the collection groups. The current page is marked with an oxblood bar.
 
+The login page and header use the LexBrief wordmark.
+
 For a local admin account, set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in `.env` and run `npm run seed:dev`.
 
 ## Review queue
@@ -87,9 +89,37 @@ The top of the queue shows the last daily fetch.
 2. **Briefs not yet verified** on published cases.
 3. **Error reports** from readers that nobody has resolved.
 
-Publishing is still the `visibility` field on the case. Drafting a brief with AI happens on request (eng review D10) and stays off until `ANTHROPIC_API_KEY` is set; the queue says which.
+Publishing is still the `visibility` field on the case. Drafting a brief with AI happens on request (eng review D10): see [Drafting a brief with AI](#drafting-a-brief-with-ai). The queue says whether it is on.
 
 Staff see totals at **`/admin/usage-report`** (linked in the admin nav): readers who came back within a week, and cases finished in under ten minutes. These are the memo's 29 January 2027 checks. `tests/int/events.int.spec.ts` covers the consent rule and the report query on fixture events.
+
+## Drafting a brief with AI
+
+Nothing is drafted on its own (eng review D10). A reviewer opens a judgment and clicks **Draft with AI** in the sidebar. The draft runs in the background, and the button shows its progress, its cost and a link to the brief. The result is saved as **AI draft** for a reviewer to edit and verify; readers never see it until the case is published.
+
+Set it up under **Settings → AI services → Brief drafting**:
+
+- Choose Anthropic and paste the API key. It is stored encrypted; `ANTHROPIC_API_KEY` in the environment is used if no key is saved.
+- **Model** (eng review D12): Claude Sonnet 5.5 is the default. Opus 5.5 and Haiku 5.5 can also be chosen.
+- **Daily spend cap** in rupees (eng review D5), the dollar rate used to convert prices, and the email address for alerts.
+
+What the drafting does (`src/lib/ai/draft.ts`):
+
+- It sends the whole judgment, each paragraph labelled with its anchor (`[o1-p168]`), and asks for a fixed JSON shape: summary, facts, issues, holding, ratio and obiter with their supporting paragraphs, and a two-minute audio script.
+- Anchors that do not exist in the judgment are removed, and the button lists them.
+- Sensitive cases are drafted without naming victims or children.
+- On Sonnet and Opus, a request the model declines is retried on a fallback model in the same call. Haiku 5.5 has no such fallback.
+- It never replaces a brief that is **In review** or **Verified**. Set the brief to **Flagged** first to redraft it.
+
+**Cost control.** Every call is recorded in **Review → AI usage** with its tokens and cost in dollars and rupees, including calls that fail after being paid for. Before a call, the cost is estimated from the judgment's length. If today's spend plus that estimate would pass the cap, the draft is refused, and the admin gets one email that day (Resend, or the server log without `RESEND_API_KEY`). The cap resets at midnight India time; a cap of ₹0 turns drafting off.
+
+**Tests.** `tests/int/draft.int.spec.ts` uses a stand-in client, so no key is needed and nothing is paid for. It covers:
+
+- the request shape;
+- the saved draft and anchor clean-up;
+- not overwriting reviewed briefs;
+- cost logging;
+- the cap stopping at its limit, emailing once and resetting the next India day.
 
 ## AI services: translation and speech
 

@@ -15,6 +15,7 @@ import { splitSentences } from '@/lib/ai/sentences'
 import { joinWav, readWav, writeWav } from '@/lib/ai/wav'
 
 /** A WAV of `seconds` of silence at 16 kHz mono, 16-bit. */
+const noDrafting: AiConfig['drafting'] = { enabled: false, model: 'claude-sonnet-5-5', apiKey: null, dailyCapInr: 0, usdToInr: 86, alertEmail: null }
 const clip = (seconds: number) => writeWav({ sampleRate: 16000, channels: 1, bitsPerSample: 16, data: Buffer.alloc(Math.round(seconds * 16000) * 2) })
 const b64 = (b: Buffer) => b.toString('base64')
 
@@ -160,6 +161,7 @@ describe('AI settings and audio generation', () => {
 
   it('makes timed audio in each language, and skips a language whose script has not changed', async () => {
     const cfg: AiConfig = {
+      drafting: noDrafting,
       translation: { provider: 'sarvam', baseUrl: null, model: null, apiKey: 'k' },
       speech: { provider: 'sarvam', baseUrl: null, model: 'bulbul:v3', apiKey: 'k', languages: ['en', 'hi'], voices: { en: 'anand' } },
     }
@@ -188,6 +190,7 @@ describe('AI settings and audio generation', () => {
 
   it('reports a failing language without losing the others', async () => {
     const cfg: AiConfig = {
+      drafting: noDrafting,
       translation: { provider: 'none', baseUrl: null, model: null, apiKey: null },
       speech: { provider: 'sarvam', baseUrl: null, model: 'bulbul:v4-flash', apiKey: 'k', languages: ['en', 'ta'], voices: {} },
     }

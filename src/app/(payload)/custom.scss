@@ -362,3 +362,72 @@ button:focus-visible {
 .lb-nav a:hover {
   text-decoration: underline;
 }
+
+// "Draft with AI" in a judgment's sidebar
+.lb-draft {
+  margin: 8px 0 24px;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--lb-rule);
+}
+
+.lb-draft-title {
+  margin: 0 0 8px;
+  font: 600 11px/1.3 var(--lb-head, 'Hind'), system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--theme-elevation-600);
+}
+
+.lb-draft-state {
+  margin: 0 0 10px;
+  padding-left: 10px;
+  border-left: 2px solid var(--theme-elevation-400);
+  font-size: 13px;
+}
+
+.lb-draft-state--done {
+  border-left-color: var(--lb-verified);
+}
+
+.lb-draft-state--failed {
+  border-left-color: var(--lb-error);
+  color: var(--lb-error);
+}
+
+.lb-draft-message {
+  display: block;
+  margin-top: 4px;
+  color: var(--theme-elevation-650);
+}
+
+.lb-draft-link {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+// Wordmark (same as the reader site: "Lex" in ink, "Brief" in oxblood)
+.lb-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1px;
+  font: 600 32px/1 var(--lb-head, 'Hind'), system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  color: var(--theme-elevation-900);
+}
+
+.lb-wordmark b {
+  font-weight: 600;
+  color: var(--lb-primary);
+}
+
+.lb-wordmark-sub {
+  margin-left: 10px;
+  font: 600 11px/1 var(--lb-head, 'Hind'), system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--theme-elevation-600);
+}
+
+.lb-wordmark--small {
+  font-size: 18px;
+}

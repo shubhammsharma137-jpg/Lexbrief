@@ -75,6 +75,7 @@ export interface Config {
     tracks: Track;
     'error-reports': ErrorReport;
     'fetch-runs': FetchRun;
+    'ai-usage': AiUsage;
     courts: Court;
     judges: Judge;
     subjects: Subject;
@@ -97,6 +98,7 @@ export interface Config {
     tracks: TracksSelect<false> | TracksSelect<true>;
     'error-reports': ErrorReportsSelect<false> | ErrorReportsSelect<true>;
     'fetch-runs': FetchRunsSelect<false> | FetchRunsSelect<true>;
+    'ai-usage': AiUsageSelect<false> | AiUsageSelect<true>;
     courts: CourtsSelect<false> | CourtsSelect<true>;
     judges: JudgesSelect<false> | JudgesSelect<true>;
     subjects: SubjectsSelect<false> | SubjectsSelect<true>;
@@ -130,6 +132,7 @@ export interface Config {
     tasks: {
       fetchNewJudgments: TaskFetchNewJudgments;
       generateAudio: TaskGenerateAudio;
+      draftBrief: TaskDraftBrief;
       inline: {
         input: unknown;
         output: unknown;
@@ -221,6 +224,11 @@ export interface Judgment {
      */
     importNotes?: string | null;
     importedAt?: string | null;
+  };
+  drafting?: {
+    status?: ('queued' | 'running' | 'done' | 'failed') | null;
+    requestedAt?: string | null;
+    message?: string | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -498,6 +506,28 @@ export interface FetchRun {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-usage".
+ */
+export interface AiUsage {
+  id: number;
+  label: string;
+  kind: 'draft' | 'capAlert';
+  /**
+   * India date, YYYY-MM-DD
+   */
+  day: string;
+  judgment?: (number | null) | Judgment;
+  model?: string | null;
+  inputTokens?: number | null;
+  outputTokens?: number | null;
+  cacheReadTokens?: number | null;
+  costUsd?: number | null;
+  costInr?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
@@ -584,7 +614,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'fetchNewJudgments' | 'generateAudio';
+        taskSlug: 'inline' | 'fetchNewJudgments' | 'generateAudio' | 'draftBrief';
         taskID: string;
         input?:
           | {
@@ -617,7 +647,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'fetchNewJudgments' | 'generateAudio') | null;
+  taskSlug?: ('inline' | 'fetchNewJudgments' | 'generateAudio' | 'draftBrief') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -671,6 +701,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'fetch-runs';
         value: number | FetchRun;
+      } | null)
+    | ({
+        relationTo: 'ai-usage';
+        value: number | AiUsage;
       } | null)
     | ({
         relationTo: 'courts';
@@ -771,6 +805,13 @@ export interface JudgmentsSelect<T extends boolean = true> {
         headnote?: T;
         importNotes?: T;
         importedAt?: T;
+      };
+  drafting?:
+    | T
+    | {
+        status?: T;
+        requestedAt?: T;
+        message?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -900,6 +941,24 @@ export interface FetchRunsSelect<T extends boolean = true> {
   failed?: T;
   deferred?: T;
   log?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-usage_select".
+ */
+export interface AiUsageSelect<T extends boolean = true> {
+  label?: T;
+  kind?: T;
+  day?: T;
+  judgment?: T;
+  model?: T;
+  inputTokens?: T;
+  outputTokens?: T;
+  cacheReadTokens?: T;
+  costUsd?: T;
+  costInr?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1064,13 +1123,38 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * Services that translate and voice the audio brief. Only admins can see or change this page.
+ * Services that draft briefs, and translate and voice the audio brief. Only admins can see or change this page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ai-settings".
  */
 export interface AiSetting {
   id: number;
+  /**
+   * A reviewer clicks "Draft with AI" on a judgment; nothing is drafted on its own (D10). Every draft is labelled AI draft until a reviewer verifies it.
+   */
+  drafting: {
+    provider: 'none' | 'anthropic';
+    model?: ('claude-sonnet-5-5' | 'claude-opus-5-5' | 'claude-haiku-5-5') | null;
+    /**
+     * Drafting stops for the day once this is reached (India time). 0 turns drafting off.
+     */
+    dailyCapInr: number;
+    /**
+     * Used to turn the API price (in dollars) into rupees.
+     */
+    usdToInr: number;
+    /**
+     * Sent at most once a day. Without RESEND_API_KEY the alert goes to the server log.
+     */
+    alertEmail?: string | null;
+    /**
+     * Anthropic API key. If empty, ANTHROPIC_API_KEY from the server environment is used.
+     */
+    apiKey?: string | null;
+    apiKeyRemove?: boolean | null;
+    apiKeyStored?: string | null;
+  };
   translation: {
     provider: 'none' | 'selfHosted' | 'sarvam';
     /**
@@ -1141,6 +1225,18 @@ export interface PayloadJobsStat {
  * via the `definition` "ai-settings_select".
  */
 export interface AiSettingsSelect<T extends boolean = true> {
+  drafting?:
+    | T
+    | {
+        provider?: T;
+        model?: T;
+        dailyCapInr?: T;
+        usdToInr?: T;
+        alertEmail?: T;
+        apiKey?: T;
+        apiKeyRemove?: T;
+        apiKeyStored?: T;
+      };
   translation?:
     | T
     | {
@@ -1207,6 +1303,18 @@ export interface TaskFetchNewJudgments {
 export interface TaskGenerateAudio {
   input: {
     briefId: number;
+  };
+  output: {
+    summary?: string | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskDraftBrief".
+ */
+export interface TaskDraftBrief {
+  input: {
+    judgmentId: number;
   };
   output: {
     summary?: string | null;

@@ -39,6 +39,9 @@ export default defineConfig({
   ],
   webServer: {
     command: `npm run dev -- --port ${E2E_PORT}`,
+    // Payload only trusts sign-in cookies on requests from its own URL, so the test
+    // server must know the port it runs on.
+    env: { NEXT_PUBLIC_SERVER_URL: E2E_URL },
     reuseExistingServer: !process.env.CI,
     url: `${E2E_URL}/health`,
     timeout: 180_000,

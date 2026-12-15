@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { AdminViewServerProps } from 'payload'
 
+import { getAiConfig } from '@/lib/ai/config'
 import { BRIEF_STATUS_LABELS, type BriefStatus } from '@/lib/content/status'
 import type { Brief, ErrorReport, Judgment } from '@/payload-types'
 
@@ -44,7 +45,8 @@ export async function ReviewQueue({ initPageResult, params, searchParams }: Admi
     const js = await payload.find({ collection: 'judgments', where: { id: { in: ids } }, limit: ids.length, ...as })
     for (const j of js.docs) titleOf.set(j.id, j.title)
   }
-  const drafting = Boolean(process.env.ANTHROPIC_API_KEY)
+  const ai = (await getAiConfig(payload)).drafting
+  const drafting = ai.enabled && Boolean(ai.apiKey)
 
   return (
     <DefaultTemplate
@@ -61,7 +63,7 @@ export async function ReviewQueue({ initPageResult, params, searchParams }: Admi
         <h1 style={{ marginTop: 32 }}>Review queue</h1>
         <p style={muted}>
           Nothing reaches readers until a reviewer publishes it. AI drafting is{' '}
-          {drafting ? 'on: open a brief and choose Draft' : 'off until ANTHROPIC_API_KEY is set'}.
+          {drafting ? 'on: open a judgment and choose Draft with AI' : 'off until it is turned on, with a key, in Settings → AI services'}.
         </p>
         <p style={muted}>
           Daily fetch:{' '}

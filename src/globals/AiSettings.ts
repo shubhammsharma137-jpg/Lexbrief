@@ -46,9 +46,75 @@ const selfHostedUrl: Field = {
 export const AiSettings: GlobalConfig = {
   slug: 'ai-settings',
   label: 'AI services',
-  admin: { group: 'Settings', description: 'Services that translate and voice the audio brief. Only admins can see or change this page.' },
+  admin: {
+    group: 'Settings',
+    description: 'Services that draft briefs, and translate and voice the audio brief. Only admins can see or change this page.',
+  },
   access: { read: isAdmin, update: isAdmin },
   fields: [
+    {
+      type: 'group',
+      name: 'drafting',
+      label: 'Brief drafting (on request)',
+      admin: {
+        description:
+          'A reviewer clicks "Draft with AI" on a judgment; nothing is drafted on its own (D10). Every draft is labelled AI draft until a reviewer verifies it.',
+      },
+      fields: [
+        {
+          name: 'provider',
+          type: 'select',
+          required: true,
+          defaultValue: 'none',
+          options: [
+            { label: 'Off', value: 'none' },
+            { label: 'Anthropic (Claude)', value: 'anthropic' },
+          ],
+        },
+        {
+          name: 'model',
+          type: 'select',
+          required: true,
+          defaultValue: 'claude-sonnet-5-5',
+          options: [
+            { label: 'Claude Sonnet 5.5 (recommended)', value: 'claude-sonnet-5-5' },
+            { label: 'Claude Opus 5.5 (stronger, about twice the cost)', value: 'claude-opus-5-5' },
+            { label: 'Claude Haiku 5.5 (cheapest)', value: 'claude-haiku-5-5' },
+          ],
+          admin: { condition: (_, s) => s?.provider === 'anthropic' },
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'dailyCapInr',
+              type: 'number',
+              label: 'Daily spend cap (₹)',
+              required: true,
+              defaultValue: 500,
+              min: 0,
+              admin: { description: 'Drafting stops for the day once this is reached (India time). 0 turns drafting off.' },
+            },
+            {
+              name: 'usdToInr',
+              type: 'number',
+              label: 'Rupees per US dollar',
+              required: true,
+              defaultValue: 86,
+              min: 1,
+              admin: { description: 'Used to turn the API price (in dollars) into rupees.' },
+            },
+          ],
+        },
+        {
+          name: 'alertEmail',
+          type: 'email',
+          label: 'Email when the cap is reached',
+          admin: { description: 'Sent at most once a day. Without RESEND_API_KEY the alert goes to the server log.' },
+        },
+        ...keyFields('apiKey', 'Anthropic API key. If empty, ANTHROPIC_API_KEY from the server environment is used.'),
+      ],
+    },
     {
       type: 'group',
       name: 'translation',

@@ -66,6 +66,27 @@ export const Judgments: CollectionConfig = {
         { name: 'importedAt', type: 'date' },
       ],
     },
+    {
+      // State of the last "Draft with AI" request (D10). Set by the server only.
+      name: 'drafting',
+      type: 'group',
+      access: { read: staffField, create: () => false, update: () => false },
+      admin: { position: 'sidebar', components: { Field: '/components/admin/DraftButton#DraftButton' } },
+      fields: [
+        {
+          name: 'status',
+          type: 'select',
+          options: [
+            { label: 'Queued', value: 'queued' },
+            { label: 'Drafting', value: 'running' },
+            { label: 'Done', value: 'done' },
+            { label: 'Failed', value: 'failed' },
+          ],
+        },
+        { name: 'requestedAt', type: 'date' },
+        { name: 'message', type: 'text' },
+      ],
+    },
   ],
 }
 

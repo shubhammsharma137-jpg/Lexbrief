@@ -20,6 +20,12 @@ export function StatusTag({ status }: { status: BriefStatus }) {
 const when = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : '—'
 
+const MODEL_NAMES: Record<string, string> = {
+  'claude-sonnet-5-5': 'Claude Sonnet 5.5',
+  'claude-opus-5-5': 'Claude Opus 5.5',
+  'claude-haiku-5-5': 'Claude Haiku 5.5',
+}
+
 const PROVIDER: Record<string, string> = { none: 'Off', selfHosted: 'Self-hosted', sarvam: 'Sarvam' }
 
 /**
@@ -254,7 +260,17 @@ export async function Dashboard({ initPageResult }: AdminViewServerProps) {
                     {settings.speech?.provider === 'sarvam' && !settings.speech?.apiKeyStored && <span className="lb-status lb-status--error"> No key</span>}
                   </dd>
                   <dt>AI drafting</dt>
-                  <dd>{process.env.ANTHROPIC_API_KEY ? 'On' : <span className="lb-muted">Off (no key)</span>}</dd>
+                  <dd>
+                    {settings.drafting?.provider !== 'anthropic' ? (
+                      <span className="lb-muted">Off</span>
+                    ) : (
+                      <>
+                        {MODEL_NAMES[settings.drafting.model ?? ''] ?? settings.drafting.model}
+                        <span className="lb-muted"> · cap ₹{settings.drafting.dailyCapInr}/day</span>
+                        {!settings.drafting.apiKeyStored && !process.env.ANTHROPIC_API_KEY && <span className="lb-status lb-status--error"> No key</span>}
+                      </>
+                    )}
+                  </dd>
                 </dl>
                 {isAdmin && (
                   <p style={{ margin: '16px 0 0', fontSize: 14 }}>

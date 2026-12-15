@@ -64,6 +64,16 @@ test.describe('Admin Panel', () => {
     await expect(reports.getByText('Queue check: misread word')).toBeVisible()
   })
 
+  test('"Draft with AI" explains why it cannot draft while drafting is off', async () => {
+    const res = await page.request.get('/api/judgments?where[slug][equals]=e2e-puttaswamy-excerpt&depth=0')
+    const judgmentId = (await res.json()).docs[0].id
+    await page.goto(`/admin/collections/judgments/${judgmentId}`)
+    const button = page.getByRole('button', { name: 'Draft with AI' })
+    await button.scrollIntoViewIfNeeded()
+    await button.click()
+    await expect(page.getByRole('alert').filter({ hasText: 'Drafting is turned off in Settings → AI services.' })).toBeVisible()
+  })
+
   test('can open the usage report from the nav', async () => {
     await page.goto('/admin')
     // The nav drawer may be collapsed at this viewport, so check the link and then follow its href.

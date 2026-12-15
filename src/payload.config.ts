@@ -9,6 +9,8 @@ import { FetchRuns } from './collections/FetchRuns'
 import { Media } from './collections/Media'
 import { fetchNewJudgments } from './lib/import/fetch-new'
 import { generateAudio } from './lib/ai/audio'
+import { AiUsage } from './collections/AiUsage'
+import { runDraftJob } from './lib/ai/draft-job'
 import { AiSettings } from './globals/AiSettings'
 import { Staff } from './collections/Staff'
 import { AudioBriefs, Briefs, ErrorReports } from './collections/content/Briefs'
@@ -35,6 +37,7 @@ export default buildConfig({
     theme: 'light',
     components: {
       providers: ['/components/admin/AdminFonts#AdminFonts'],
+      graphics: { Logo: '/components/admin/Brand#Logo', Icon: '/components/admin/Brand#Icon' },
       beforeNavLinks: ['/components/admin/NavLinks#NavLinks'],
       views: {
         dashboard: { Component: '/components/admin/Dashboard#Dashboard' },
@@ -55,6 +58,7 @@ export default buildConfig({
     Tracks,
     ErrorReports,
     FetchRuns,
+    AiUsage,
     Courts,
     Judges,
     Subjects,
@@ -93,6 +97,14 @@ export default buildConfig({
           if (failed.length) throw new Error(failed.map((f) => `${f.language}: ${f.error}`).join('; '))
           return { output: { summary: results.map((r) => `${r.language} ${r.status}`).join(', ') || 'speech is off' } }
         },
+      },
+      {
+        // A brief draft a reviewer asked for (D10). No retries: each attempt is paid for.
+        slug: 'draftBrief',
+        retries: 0,
+        inputSchema: [{ name: 'judgmentId', type: 'number', required: true }],
+        outputSchema: [{ name: 'summary', type: 'text' }],
+        handler: async ({ input, req }) => ({ output: { summary: await runDraftJob(req.payload, input.judgmentId) } }),
       },
     ],
     // ENABLE_DAILY_FETCH runs the daily fetch; ENABLE_MEDIA_JOBS makes audio every minute.
