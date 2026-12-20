@@ -9,6 +9,9 @@ import { FetchRuns } from './collections/FetchRuns'
 import { Media } from './collections/Media'
 import { fetchNewJudgments } from './lib/import/fetch-new'
 import { generateAudio } from './lib/ai/audio'
+import { sendEmail } from './lib/email'
+import { reportError } from './lib/monitoring'
+import { configuredSiteUrl } from './lib/site'
 import { AiUsage } from './collections/AiUsage'
 import { runDraftJob } from './lib/ai/draft-job'
 import { AiSettings } from './globals/AiSettings'
@@ -27,6 +30,25 @@ const required = (name: string): string => {
     throw new Error(`${name} must be set in production`)
   }
   return value ?? ''
+}
+
+const worker = process.env.APP_ROLE === 'worker'
+
+/**
+ * Reports a failed job (log line, Sentry when set) and emails ALERT_EMAIL, then rethrows
+ * so Payload records the failure and retries as configured.
+ */
+function watched<A extends { req: { payload: unknown } }, R>(name: string, handler: (args: A) => Promise<R>) {
+  return async (args: A): Promise<R> => {
+    try {
+      return await handler(args)
+    } catch (err) {
+      await reportError(err, { job: name })
+      const message = err instanceof Error ? err.message : String(err)
+      await sendEmail({ to: process.env.ALERT_EMAIL || null, subject: `LexBrief job failed: ${name}`, text: `The ${name} job failed:\n\n${message}\n\nPayload will retry it if retries are set. See Jobs in the admin.` }).catch(() => undefined)
+      throw err
+    }
+  }
 }
 
 export default buildConfig({
@@ -80,10 +102,10 @@ export default buildConfig({
           { name: 'imported', type: 'number' },
           { name: 'failed', type: 'number' },
         ],
-        handler: async ({ req }) => {
+        handler: watched('fetchNewJudgments', async ({ req }) => {
           const r = await fetchNewJudgments(req.payload)
           return { output: { imported: r.imported.length, failed: r.failed.length } }
-        },
+        }),
       },
       {
         // Audio for a brief that has just been verified (queued by the Briefs hook).
@@ -91,12 +113,12 @@ export default buildConfig({
         retries: 2,
         inputSchema: [{ name: 'briefId', type: 'number', required: true }],
         outputSchema: [{ name: 'summary', type: 'text' }],
-        handler: async ({ input, req }) => {
+        handler: watched('generateAudio', async ({ input, req }) => {
           const results = await generateAudio(req.payload, input.briefId)
           const failed = results.filter((r) => r.status === 'failed')
           if (failed.length) throw new Error(failed.map((f) => `${f.language}: ${f.error}`).join('; '))
           return { output: { summary: results.map((r) => `${r.language} ${r.status}`).join(', ') || 'speech is off' } }
-        },
+        }),
       },
       {
         // A brief draft a reviewer asked for (D10). No retries: each attempt is paid for.
@@ -104,22 +126,26 @@ export default buildConfig({
         retries: 0,
         inputSchema: [{ name: 'judgmentId', type: 'number', required: true }],
         outputSchema: [{ name: 'summary', type: 'text' }],
-        handler: async ({ input, req }) => ({ output: { summary: await runDraftJob(req.payload, input.judgmentId) } }),
+        handler: watched('draftBrief', async ({ input, req }) => ({ output: { summary: await runDraftJob(req.payload, input.judgmentId) } })),
       },
     ],
-    // ENABLE_DAILY_FETCH runs the daily fetch; ENABLE_MEDIA_JOBS makes audio every minute.
-    // Dev servers and tests set neither, so they never fetch or call a paid service.
+    // Which server runs the queues. In production the worker container (APP_ROLE=worker)
+    // runs all of them and the web containers none. ENABLE_DAILY_FETCH / ENABLE_MEDIA_JOBS
+    // still turn single queues on for a one-server setup. Dev servers and tests set none,
+    // so they never fetch or call a paid service.
     autoRun: [
-      ...(process.env.ENABLE_DAILY_FETCH === 'true' ? [{ cron: '0 * * * *', queue: 'daily' }] : []),
-      ...(process.env.ENABLE_MEDIA_JOBS === 'true' ? [{ cron: '* * * * *', queue: 'media' }] : []),
+      ...(worker || process.env.ENABLE_DAILY_FETCH === 'true' ? [{ cron: '0 * * * *', queue: 'daily' }] : []),
+      ...(worker || process.env.ENABLE_MEDIA_JOBS === 'true' ? [{ cron: '* * * * *', queue: 'media' }] : []),
+      // Drafts normally run straight after the request; this picks up any a restart interrupted.
+      ...(worker ? [{ cron: '*/5 * * * *', queue: 'drafts' }] : []),
     ],
-    shouldAutoRun: () => process.env.ENABLE_DAILY_FETCH === 'true' || process.env.ENABLE_MEDIA_JOBS === 'true',
+    shouldAutoRun: () => worker || process.env.ENABLE_DAILY_FETCH === 'true' || process.env.ENABLE_MEDIA_JOBS === 'true',
   },
   // Some judgment paragraphs are very long (Puttaswamy, Chandrachud J., para 134 runs
   // to ~115,000 characters of comparative law), well past the 40,000 default.
   defaultMaxTextLength: 500_000,
   secret: required('PAYLOAD_SECRET'),
-  serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
+  serverURL: configuredSiteUrl() || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },

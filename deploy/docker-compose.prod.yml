@@ -1,0 +1,86 @@
+# Production stack for one VPS (architecture.md, stage 1).
+#   cd /opt/lexbrief && docker compose -f docker-compose.prod.yml --env-file .env up -d
+# Images come from GitHub Container Registry, built by .github/workflows/deploy.yml.
+# The database is managed (DATABASE_URL); for a single-server setup without one, start
+# the optional `postgres` service with --profile selfhosted-db.
+
+x-app: &app
+  image: ${APP_IMAGE:-ghcr.io/shubhammsharma137-jpg/lexbrief}:${APP_VERSION:-latest}
+  restart: unless-stopped
+  env_file: .env
+  volumes:
+    - media:/app/media
+  logging:
+    driver: json-file
+    options: { max-size: '20m', max-file: '5' }
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ['80:80', '443:443', '443:443/udp']
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [web]
+
+  web:
+    <<: *app
+    environment:
+      APP_ENV: production
+      APP_ROLE: web
+      APP_VERSION: ${APP_VERSION:-latest}
+    expose: ['3000']
+    deploy:
+      resources:
+        limits: { memory: 2g }
+
+  worker:
+    <<: *app
+    environment:
+      APP_ENV: production
+      APP_ROLE: worker
+      APP_VERSION: ${APP_VERSION:-latest}
+    # The image's healthcheck calls /health every 30 s, which also starts Payload and its job crons.
+    deploy:
+      resources:
+        limits: { memory: 2g }
+
+  # One-off: docker compose -f docker-compose.prod.yml run --rm migrate
+  migrate:
+    image: ${APP_IMAGE:-ghcr.io/shubhammsharma137-jpg/lexbrief}-migrate:${APP_VERSION:-latest}
+    env_file: .env
+    profiles: ['tools']
+
+  # Nightly pg_dump to a second S3-compatible bucket (Backblaze B2 or R2), kept by the bucket's lifecycle rule.
+  backup:
+    build: ./backup
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      BACKUP_CRON: ${BACKUP_CRON:-15 21 * * *}
+
+  # Optional: Postgres on this server instead of a managed database.
+  postgres:
+    image: pgvector/pgvector:pg17
+    profiles: ['selfhosted-db']
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lexbrief
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD for the self-hosted database}
+      POSTGRES_DB: lexbrief
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U lexbrief']
+      interval: 10s
+
+volumes:
+  media:
+  caddy-data:
+  caddy-config:
+  pgdata:

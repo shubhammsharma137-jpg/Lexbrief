@@ -11,6 +11,7 @@ import path from 'node:path'
 import type { Payload } from 'payload'
 import { extractText, getDocumentProxy } from 'unpdf'
 
+import { matchAuthor, type BenchJudge } from './authors'
 import { parseMetadata } from './metadata'
 import { cleanLines, paragraphPages, parseJudgmentText, tidyOcr, type ParsedOpinion } from './scr'
 import { sensitiveSignals } from './sensitive'
@@ -84,11 +85,20 @@ export async function importJudgment(payload: Payload, dataPath: string, opts: I
 
   const court = await upsertBySlug(payload, 'courts', 'supreme-court-of-india', { name: 'Supreme Court of India', shortName: 'SC' })
   const bench: number[] = []
-  for (const name of m.coram) bench.push(await upsertBySlug(payload, 'judges', slugify(name), { name, court }))
+  const benchJudges: BenchJudge[] = []
+  for (const name of m.coram) {
+    const id = await upsertBySlug(payload, 'judges', slugify(name), { name, court })
+    bench.push(id)
+    benchJudges.push({ id, name })
+  }
 
   const signals = sensitiveSignals(raw)
+  const authorOf = new Map(opinions.map((o) => [o.index, matchAuthor(o.author, benchJudges)]))
+  const unmatched = opinions.filter((o) => o.author !== 'Order of the Court' && authorOf.get(o.index) === null)
   const notes = [
-    ...(numberedBy === 'lexbrief' ? ['The report has no paragraph numbers. LexBrief numbered the paragraphs from line breaks: check the breaks before publishing.'] : gapNotes(opinions)), ...(signals.length ? [`Sensitive-case signals: ${signals.join(', ')}. Check names are masked before publishing.`] : [])]
+    ...(numberedBy === 'lexbrief' ? ['The report has no paragraph numbers. LexBrief numbered the paragraphs from line breaks: check the breaks before publishing.'] : gapNotes(opinions)), ...(signals.length ? [`Sensitive-case signals: ${signals.join(', ')}. Check names are masked before publishing.`] : []),
+    ...unmatched.map((o) => `Opinion ${o.index}: author "${o.author}" not matched to a bench judge; set the author in the admin.`),
+  ]
   const citations = [
     ...(m.scrCitation ? [{ text: m.scrCitation, reporter: 'SCR' as const }] : []),
     ...(m.neutralCitation ? [{ text: m.neutralCitation, reporter: 'neutral' as const }] : []),
@@ -119,7 +129,12 @@ export async function importJudgment(payload: Payload, dataPath: string, opts: I
   )
   let count = 0
   for (const o of opinions) {
-    await payload.create({ collection: 'opinions', data: { judgment: judgment.id, index: o.index, kind: o.author === 'Order of the Court' ? 'per_curiam' : o.index === 1 ? 'majority' : 'concurring', label: o.author }, ...sys })
+    const author = authorOf.get(o.index) ?? null
+    await payload.create({
+      collection: 'opinions',
+      data: { judgment: judgment.id, index: o.index, kind: o.author === 'Order of the Court' ? 'per_curiam' : o.index === 1 ? 'majority' : 'concurring', label: o.author, authors: author ? [author] : [] },
+      ...sys,
+    })
     for (const p of o.paragraphs) {
       await payload.create({
         collection: 'paragraphs',

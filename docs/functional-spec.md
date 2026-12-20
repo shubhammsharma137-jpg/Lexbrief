@@ -85,9 +85,9 @@ links into the exact paragraphs of the judgment.
 | ACC-3 | Library | ✅ | Saved cases with note counts |
 | ACC-4 | Notes | ✅ | Notes on a case or a paragraph; owner only |
 | ACC-5 | Consent | ✅ | Notice with version; yes/no; changeable on Account; events only after yes |
-| ACC-6 | Email verification | 🟡 | Sends through Resend; needs the API key and a sending domain |
-| ACC-6b | Password reset | ⏳ | Not wired yet (Better Auth `sendResetPassword`) |
-| ACC-7 | Export / delete my data | ⏳ | Needed for DPDP |
+| ACC-6 | Email verification | 🟡 | Sends through Resend once `RESEND_API_KEY` and a sending domain are set; until then the link is only logged |
+| ACC-6b | Password reset | ✅ | `/forgot-password` → emailed link → `/reset-password`; one use, one hour, signs out other devices. Email needs the Resend key |
+| ACC-7 | Export / delete my data | ✅ | Account → Your data: JSON download; delete with password + DELETE, cascades to saves, notes, consent, events |
 
 ### 2.5 Staff and content operations
 
@@ -122,16 +122,16 @@ links into the exact paragraphs of the judgment.
 
 | ID | Feature | Priority | Depends on | Acceptance |
 |---|---|---|---|---|
-| L-1 | Production hosting | Must | Decisions D1–D3 | Site on its own domain over HTTPS; deploy from a tag; rollback in under 5 minutes |
-| L-2 | Backups and restore | Must | L-1 | Nightly off-site backup; a restore tested monthly |
-| L-3 | Monitoring | Must | L-1 | Error alerts (Sentry), uptime alerts, job-failure alerts to staff email |
+| L-1 | Production hosting | Must | Decisions D1–D3 · 🟡 built (`deploy/`, `deploy.yml`), not hosted | Site on its own domain over HTTPS; deploy from a tag; rollback in under 5 minutes |
+| L-2 | Backups and restore | Must | L-1 · 🟡 nightly `pg_dump` container built | Nightly off-site backup; a restore tested monthly |
+| L-3 | Monitoring | Must | L-1 · 🟡 errors to log/Sentry and job-failure emails built; uptime alerts at hosting | Error alerts (Sentry), uptime alerts, job-failure alerts to staff email |
 | L-4 | Verified launch set | Must | Reviewer time | At least the 6 Constitution cases verified, with English audio |
-| L-5 | Email | Must | Resend key + domain | Verification emails arrive; password reset built and working |
-| L-6 | Export and delete my data | Must | — | Reader downloads their notes and saves as a file; deleting the account removes them and their events |
-| L-7 | Rate limits | Must | L-1 | Sign-in, reports and APIs limited per IP; abuse blocked at Cloudflare |
-| L-8 | Opinion authors | Should | Importer | "Wrote N opinions" correct on judge pages |
+| L-5 | Email | Must | Resend key + domain · 🟡 code done (verify + reset) | Verification emails arrive; password reset built and working |
+| L-6 | Export and delete my data | Must | ✅ done | Reader downloads their notes and saves as a file; deleting the account removes them and their events |
+| L-7 | Rate limits | Must | L-1 · 🟡 app limits done; Cloudflare rules at hosting | Sign-in, reports and APIs limited per IP; abuse blocked at Cloudflare |
+| L-8 | Opinion authors | Should | ✅ importer + backfill; OCR-damaged names flagged for staff | "Wrote N opinions" correct on judge pages |
 | L-9 | MP3 audio | Should | Audio job | Audio stored as MP3, a two-minute brief under 1.5 MB |
-| L-10 | SEO basics | Should | — | Sitemap and robots.txt (published cases only), Open Graph images per case, structured data for judgments |
+| L-10 | SEO basics | Should | ✅ done | Sitemap and robots.txt (published cases only), Open Graph images per case, structured data for judgments |
 | L-11 | Staging site | Should | L-1 | Every release tried on staging first |
 
 ### 3.2 Stage 2: grow
@@ -169,10 +169,10 @@ links into the exact paragraphs of the judgment.
 | Availability | Not hosted | 99.5% monthly (stage 1), 99.9% (stage 3) |
 | Speed | Pages render server-side; judgment page ~55 KB of data | p95 under 1.5 s on a 4G phone in India for reader pages; audio starts within 2 s |
 | Accessibility | WCAG 2.1 AA in design (contrast, 44px targets, keyboard tabs) | Audited AA, tested with TalkBack and NVDA |
-| Privacy | Consent, first-party events, owner-only library | DPDP-ready: export, delete, data in India, breach procedure |
-| Security | Published-only access tested; encrypted AI keys | Plus rate limits, CSP, WAF, dependency scanning, secret rotation |
+| Privacy | Consent, first-party events, owner-only library, export and delete | DPDP-ready: data in India, breach procedure |
+| Security | Published-only access tested; encrypted AI keys; rate limits, CSP and security headers; production settings check | Plus WAF, dependency scanning, secret rotation |
 | Cost control | INR daily cap on drafting | Caps on drafting, Ask, translation and speech; monthly budget alert |
-| Quality | 104 integration + 22 browser + model-service tests in CI | Plus staging smoke tests and a monthly restore test |
+| Quality | 117 integration + 25 browser + model-service tests in CI | Plus staging smoke tests and a monthly restore test |
 | Content trust | AI draft vs Verified labels; source PDF linked | Plus reviewer name and date on each verified brief |
 
 ---
@@ -211,7 +211,7 @@ links into the exact paragraphs of the judgment.
 ## 7. Suggested next steps
 
 1. **Decide D1–D5** (hosting, database, domain, speech provider, AI budget).
-2. **Stage 1 build** (about 2–3 weeks): worker process, deploy workflow, R2, Sentry, backups, rate limits, export/delete, email.
+2. **Stage 1 build**: done in code (worker, deploy workflow, backups, Sentry, rate limits, export/delete, reset email, SEO). Left: create the accounts (VPS, database, R2, Resend, Sentry, Cloudflare), fill `/opt/lexbrief/.env`, push the first tag.
 3. **Content**: reviewer verifies the six Constitution cases; generate English audio.
 4. **Soft launch** to a small group; watch errors, speed and cost for two weeks.
 5. **Stage 2** in this order: embeddings and hybrid search (G-2) → Ask this case (G-1) → Hindi/Tamil audio (G-3) → name masking (G-4) before any sensitive case.

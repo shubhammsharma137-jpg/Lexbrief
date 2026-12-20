@@ -49,7 +49,7 @@ export function SignInForm({ creating, next, google }: Props) {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="stack">
+    <form method="post" onSubmit={onSubmit} noValidate className="stack">
       {creating && (
         <div className="field">
           <label htmlFor="name">Name</label>
@@ -63,10 +63,14 @@ export function SignInForm({ creating, next, google }: Props) {
       <div className="field">
         <label htmlFor="password">Password</label>
         <input id="password" name="password" type="password" autoComplete={creating ? 'new-password' : 'current-password'} minLength={10} required aria-describedby="pw-hint" />
-        {creating && (
+        {creating ? (
           <span className="hint" id="pw-hint">
             At least 10 characters.
           </span>
+        ) : (
+          <Link className="hint" id="pw-hint" href="/forgot-password">
+            Forgot your password?
+          </Link>
         )}
       </div>
       {error && (

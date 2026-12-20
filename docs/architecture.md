@@ -193,22 +193,22 @@ media store → `audio-briefs` row with sentence timings.
 | | |
 |---|---|
 | Local | `docker compose up` for Postgres (port 54329) and, with `--profile models`, the model service; `npm run dev` |
-| Tests | Vitest integration tests against a real Postgres (104), Playwright end-to-end (22), pytest for the model service |
+| Tests | Vitest integration tests against a real Postgres (117), Playwright end-to-end (25), pytest for the model service |
 | CI | GitHub Actions `ci.yml`: install, lint, typecheck, migrate, integration tests, build, smoke test, Playwright; model service tests in a second job |
 | Image | `Dockerfile`: Next.js standalone build on `node:24-alpine`, port 3000 |
 | Branches | Every branch starts with `Shu/` (enforced by a pre-push hook); `Shu/main` is the default |
-| Deploy | **None yet.** This is the biggest gap before launch (see Part 2, stage 1) |
+| Deploy | Built, not hosted: `deploy/` (Caddy, web, worker, migrate, backup) and `deploy.yml` (tag → GHCR → SSH → health check → rollback). Waits on decisions D1–D3 |
 
 ### 1.9 Known gaps
 
 | Gap | Effect |
 |---|---|
-| No hosting, domain, TLS, backups or monitoring | Nobody outside can use it yet |
-| Jobs run inside the web process | A long audio or drafting job shares CPU with page requests |
+| No server or domain yet | Nobody outside can use it yet; the deploy, backup and monitoring code is ready |
+| Rate limits are per process | Fine for one or two app servers; Redis past that (stage 3) |
 | Browse index is in memory per process | Fine for thousands of cases; needs SQL aggregates past ~20,000 |
 | No embeddings | Search is keyword-only; "Ask this case" can't be built yet |
 | Audio needs a GPU or Sarvam credits | Audio briefs exist only as tests |
-| Opinion authors not set by the importer | Judges' "wrote N opinions" is always 0 |
+| Some OCR-damaged author names | A few old opinions need their author set by hand in the admin |
 | Supreme Court only, English UI only | |
 
 ---
