@@ -4,6 +4,10 @@ Supreme Court of India judgments for law students: a two-minute audio brief, a s
 
 Next.js 16 with Payload 3 embedded, on Postgres 17 with pgvector. Read [DESIGN.md](DESIGN.md) before any UI work. The look: warm paper, white panels, an oxblood accent for actions, a near-black frame, sans-serif type only (Hind for headings and apparatus, Noto Sans for reading), and green only where a legal reviewer has checked something.
 
+**Plans and specs:** [docs/architecture.md](docs/architecture.md) (the platform as built, and the target platform by stage with each cloud service and AI model) and [docs/functional-spec.md](docs/functional-spec.md) (features now and later, side by side, with the decisions still open).
+
+The repository lives at `github.com/shubhammsharma137-jpg/Lexbrief`; the default branch is `Shu/main` (branch names must start with `Shu`).
+
 ## Run it locally
 
 Needs Node 24+ and Docker.
