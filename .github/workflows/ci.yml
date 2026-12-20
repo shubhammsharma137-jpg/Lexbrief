@@ -72,4 +72,5 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r requirements-test.txt
-      - run: pytest -q
+      # python -m puts this folder on the import path, so the tests can import app.py
+      - run: python -m pytest -q

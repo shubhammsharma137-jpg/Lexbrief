@@ -7,6 +7,12 @@ import { cleanLines, splitOpinions, tidyOcr } from '../../src/lib/import/scr'
 /** Published and hidden cases built from the real Puttaswamy OCR excerpt in tests/fixtures. */
 export const e2eCase = { slug: 'e2e-puttaswamy-excerpt', hiddenSlug: 'e2e-hidden-case', title: 'K.S. Puttaswamy v. Union of India (excerpt)' }
 const sys = { overrideAccess: true } as const
+/** A small bench, so court and judge pages have tiles on an empty CI database too. */
+const e2eJudges = [
+  { slug: 'e2e-judge-khehar', name: 'J.S. Khehar' },
+  { slug: 'e2e-judge-nariman', name: 'R.F. Nariman' },
+  { slug: 'e2e-judge-chandrachud', name: 'D.Y. Chandrachud' },
+]
 
 export async function seedCase() {
   const payload = await getPayload({ config })
@@ -14,6 +20,9 @@ export async function seedCase() {
   const court =
     (await payload.find({ collection: 'courts', where: { slug: { equals: 'supreme-court-of-india' } }, limit: 1, ...sys })).docs[0] ??
     (await payload.create({ collection: 'courts', data: { name: 'Supreme Court of India', shortName: 'SC', slug: 'supreme-court-of-india' }, ...sys }))
+
+  const bench: number[] = []
+  for (const jd of e2eJudges) bench.push((await payload.create({ collection: 'judges', data: { ...jd, court: court.id }, ...sys })).id)
 
   const make = async (slug: string, title: string, visibility: 'hidden' | 'published') =>
     payload.create({
@@ -24,6 +33,7 @@ export async function seedCase() {
         court: court.id,
         decisionDate: '2017-08-24',
         visibility,
+        bench,
         sourceUrl: 'https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2017/english/2017_10_569_999_EN.pdf',
         citations: [
           { text: '(2017) 10 SCC 1', reporter: 'SCC' },
@@ -63,7 +73,9 @@ export async function cleanupCase() {
   const payload = await getPayload({ config })
   const js = await payload.find({ collection: 'judgments', where: { slug: { in: [e2eCase.slug, e2eCase.hiddenSlug] } }, depth: 0, ...sys })
   const ids = js.docs.map((d) => d.id)
-  if (ids.length === 0) return
-  for (const c of ['error-reports', 'briefs', 'paragraphs', 'opinions'] as const) await payload.delete({ collection: c, where: { judgment: { in: ids } }, ...sys })
-  await payload.delete({ collection: 'judgments', where: { id: { in: ids } }, ...sys })
+  if (ids.length > 0) {
+    for (const c of ['error-reports', 'briefs', 'paragraphs', 'opinions'] as const) await payload.delete({ collection: c, where: { judgment: { in: ids } }, ...sys })
+    await payload.delete({ collection: 'judgments', where: { id: { in: ids } }, ...sys })
+  }
+  await payload.delete({ collection: 'judges', where: { slug: { in: e2eJudges.map((j) => j.slug) } }, ...sys })
 }
