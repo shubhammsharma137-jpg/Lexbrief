@@ -287,6 +287,26 @@ Everything for one server is in `deploy/` (architecture.md, stage 1). Nothing is
 
 **Restore a backup**: download the `.dump` from the backup bucket, then `pg_restore --clean --if-exists --no-owner -d "$DATABASE_URL" lexbrief-<time>.dump`. Try it on staging once a month.
 
+**A short demo on a subdomain (Hostinger VPS)**
+
+For a month-long demo, `deploy/demo/` runs everything on one small VPS: Caddy for HTTPS, the app built on the server from this repository, and Postgres beside it. Search engines are kept out (`APP_ENV=demo`). It has no off-site backups and no separate worker, so it isn't the production setup.
+
+It needs a Hostinger **VPS** (KVM 2 or bigger, Ubuntu with Docker). Hostinger's shared, Business and Cloud web hosting can't run Postgres or Docker.
+
+1. **Subdomain**: in hPanel → Domains → the domain → DNS, add an `A` record: name `lexbrief`, value = the VPS's IP address. The main website isn't affected.
+2. **Your cases**: on your computer, `npm run db:export`. This writes `lexbrief.dump` (cases, briefs, judges, staff and reader accounts; no login sessions). Copy it to the server: `scp lexbrief.dump root@<vps-ip>:~/`
+3. **On the server** (SSH in as root):
+   ```sh
+   git clone https://github.com/shubhammsharma137-jpg/Lexbrief.git && cd Lexbrief/deploy/demo
+   cp .env.example .env && nano .env      # set DOMAIN and NEXT_PUBLIC_SERVER_URL to the subdomain
+   ./setup.sh ~/lexbrief.dump              # secrets are generated; first build takes 5-10 minutes
+   ```
+   It prints `live at https://lexbrief.<your-domain>` when the site answers. Staff sign in at `/admin` with the same accounts as on your computer.
+4. **Update**: `git pull && ./setup.sh` (without the dump, so the server's data stays).
+5. **End the demo**: `docker compose down -v` deletes the containers and the data, then remove the DNS record.
+
+If the site doesn't answer: check that the DNS record has spread (`nslookup lexbrief.<your-domain>`), that the VPS firewall allows ports 80 and 443, and `docker compose logs web caddy`.
+
 **Safety built into the app**
 
 - **Settings check**: with `APP_ENV=production` the server refuses to start if a secret is missing, short or a placeholder, or the site URL isn't `https://` (`src/lib/env.ts`). Missing email, Sentry or bucket settings are warnings.

@@ -20,6 +20,7 @@
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
     "migrate:status": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:status",
     "db:up": "docker compose up -d postgres",
+    "db:export": "docker compose exec -T postgres pg_dump -U lexbrief -Fc --no-owner --exclude-table-data=reader_session --exclude-table-data=reader_verification lexbrief > lexbrief.dump",
     "setup:local": "node scripts/setup-local.mjs",
     "import:sc": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/import-sc.ts",
     "seed:dev": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/seed-dev.ts",

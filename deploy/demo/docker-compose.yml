@@ -1,0 +1,64 @@
+# A short-term demo on one small VPS (e.g. Hostinger KVM 2) on a subdomain.
+# Builds the app on the server from this repository; Postgres runs alongside it.
+#   cd ~/Lexbrief/deploy/demo && ./setup.sh
+# Not for production: no off-site backups, no separate worker, search engines kept out.
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ['80:80', '443:443']
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [web]
+
+  web:
+    build: { context: ../.., target: runner }
+    image: lexbrief-demo:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Not "production": robots.txt and page tags keep search engines out of the demo.
+      APP_ENV: demo
+      APP_ROLE: web
+      DATABASE_URL: postgres://lexbrief:${POSTGRES_PASSWORD}@postgres:5432/lexbrief
+    volumes:
+      - media:/app/media
+    depends_on:
+      postgres: { condition: service_healthy }
+    logging:
+      driver: json-file
+      options: { max-size: '10m', max-file: '3' }
+
+  migrate:
+    build: { context: ../.., target: migrate }
+    image: lexbrief-demo-migrate:latest
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://lexbrief:${POSTGRES_PASSWORD}@postgres:5432/lexbrief
+    depends_on:
+      postgres: { condition: service_healthy }
+    profiles: ['tools']
+
+  postgres:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lexbrief
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: lexbrief
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: during first-time setup Postgres listens on its socket only, then restarts.
+      test: ['CMD-SHELL', 'pg_isready -U lexbrief -h 127.0.0.1']
+      interval: 5s
+      retries: 20
+
+volumes:
+  media:
+  caddy-data:
+  pgdata:
