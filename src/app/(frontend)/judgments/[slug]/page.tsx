@@ -29,7 +29,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const bundle = await getPublishedJudgment(slug)
   if (!bundle) return { title: 'Judgment not found' }
-  return { title: bundle.judgment.title, description: bundle.brief?.summary ?? undefined }
+  const j = bundle.judgment
+  const citation = primaryCitation(j)
+  const description = bundle.brief?.summary?.slice(0, 300) || `${j.title}${citation ? `, ${citation}` : ''}: Supreme Court of India judgment with brief and paragraph links.`
+  const title = citation ? `${j.title}, ${citation}` : j.title
+  return {
+    title,
+    description,
+    alternates: { canonical: `/judgments/${slug}` },
+    openGraph: { type: 'article', title, description, url: `/judgments/${slug}`, publishedTime: j.decisionDate ?? undefined },
+  }
 }
 
 const judgeName = (j: number | Judge) => (typeof j === 'object' ? j : null)
@@ -61,8 +70,24 @@ export default async function JudgmentPage({ params }: Props) {
   const verified = brief?.status === 'verified'
   const tracking = reader ? Boolean((await getConsent(reader.id))?.usageEvents) : false
 
+  // Structured data for search engines: the brief as an article about this judgment, based on the court's PDF.
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: citation ? `${j.title}, ${citation}` : j.title,
+    description: brief?.summary ?? undefined,
+    inLanguage: 'en-IN',
+    isAccessibleForFree: true,
+    about: { '@type': 'Thing', name: j.title, description: `Judgment of the ${court}, ${formatDate(j.decisionDate)}` },
+    isBasedOn: j.sourceUrl ?? undefined,
+    citation: citation ?? undefined,
+    publisher: { '@type': 'Organization', name: 'LexBrief' },
+    mainEntityOfPage: `/judgments/${j.slug}`,
+  }
+
   return (
     <article className="wrap">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       {tracking && <CaseTracker judgmentId={j.id} />}
       <ParagraphSheet slug={j.slug} opinionCount={opinionCount} />
       <p className="runhead">

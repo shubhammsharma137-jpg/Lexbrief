@@ -4,6 +4,10 @@ Supreme Court of India judgments for law students: a two-minute audio brief, a s
 
 Next.js 16 with Payload 3 embedded, on Postgres 17 with pgvector. Read [DESIGN.md](DESIGN.md) before any UI work. The look: warm paper, white panels, an oxblood accent for actions, a near-black frame, sans-serif type only (Hind for headings and apparatus, Noto Sans for reading), and green only where a legal reviewer has checked something.
 
+**Plans and specs:** [docs/architecture.md](docs/architecture.md) (the platform as built, and the target platform by stage with each cloud service and AI model) and [docs/functional-spec.md](docs/functional-spec.md) (features now and later, side by side, with the decisions still open).
+
+The repository lives at `github.com/shubhammsharma137-jpg/Lexbrief`; the default branch is `Shu/main` (branch names must start with `Shu`).
+
 ## Run it locally
 
 Needs Node 24+ and Docker.
@@ -32,7 +36,9 @@ Search is Postgres full-text search on a stored `tsvector` (paragraph text and t
 Students sign in through [Better Auth](https://www.better-auth.com) (`src/lib/auth`), mounted at `/api/reader-auth`. Its tables (`reader`, `reader_session`, `reader_account`, `reader_verification`) live in the same Postgres. Staff keep signing in to Payload at `/admin`. The two never mix: a reader cookie is not a Payload session, so it cannot open the admin or write through Payload's API (`tests/e2e/reader.e2e.spec.ts` checks both).
 
 - Email and password work out of the box. Google sign-in turns on when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set; a forged OAuth `state` is rejected (`tests/int/reader-auth.int.spec.ts`).
-- Verification emails go to the server log until an email provider is chosen.
+- Verification and password-reset emails go through Resend when `RESEND_API_KEY` is set; without it they go to the server log only. "Forgot your password?" on the sign-in form leads to `/forgot-password`; the emailed link opens `/reset-password`, works once for an hour, and signs the reader out everywhere else.
+- **Account → Your data**: "Download my data" (`GET /api/account/export`) gives the reader a JSON file of their account, saved cases, notes, consent and usage events, never password hashes or tokens. "Delete my account" asks for the password and the word DELETE, then removes the reader; every reader table cascades from `reader`, so nothing of theirs is left (`tests/int/production.int.spec.ts`, `tests/e2e/account.e2e.spec.ts`).
+- Better Auth limits sign-in (5 a minute), sign-up, reset and delete requests per address in production.
 - Set `BETTER_AUTH_SECRET` in production; locally it falls back to `PAYLOAD_SECRET`.
 
 The library (saved cases and notes against paragraphs) is in `src/lib/library`. Every query takes the reader id in its `WHERE` clause, and only published cases can be saved or noted (`tests/int/library.int.spec.ts`).
@@ -45,7 +51,8 @@ Signed-in readers are asked once, in a band under the header (not a modal), whet
 
 Every morning at 07:00 IST (01:30 UTC) a Payload job lists the AWS mirror for judgments added in the last 14 days, imports up to 20 that LexBrief does not have, and logs the run in **Review → Fetch runs**. Everything it imports is **hidden** with an "Ingested" brief. Nothing is published, and nothing is AI-drafted: drafting only happens when a reviewer asks for it (eng review D10).
 
-- The job queue runs only where `ENABLE_DAILY_FETCH=true`, so set it on the one production server and nowhere else. Dev servers and tests never fetch.
+- The job queue runs only on the worker (`APP_ROLE=worker`, see Production) or where `ENABLE_DAILY_FETCH=true`. Dev servers and tests never fetch.
+- A failed job is logged, sent to Sentry when `SENTRY_DSN` is set, and emailed to `ALERT_EMAIL`.
 - `npm run fetch:new` runs the fetch once by hand.
 - A judgment that is already published is never re-imported, because its paragraph text is frozen once readers can cite it (OV-10). Hide it first if it really needs re-parsing.
 - `tests/int/fetch-new.int.spec.ts` runs the selection, limit, logging and no-draft rules offline with a stubbed mirror.
@@ -249,8 +256,61 @@ npm run test:e2e    # Playwright; starts its own dev server on port 3100
 # E2E_PORT=3001 npm run test:e2e
 ```
 
-CI (`.github/workflows/ci.yml`) runs lint, type checks, migrations on an empty database, integration tests, the production build, a smoke test of `/health`, `/admin` and `/api`, then the browser tests.
+CI (`.github/workflows/ci.yml`, on pull requests and pushes to `Shu/main`) runs lint, type checks, migrations on an empty database, integration tests, the production build, a smoke test of `/health`, `/admin` and `/api`, then the browser tests.
 
 ## Health
 
 `GET /health` returns `{"ok":true,"database":"up","pgvector":true}`, or 503 if the database or pgvector is missing.
+
+## Production
+
+Everything for one server is in `deploy/` (architecture.md, stage 1). Nothing is hosted yet: the host, database and domain are decisions D1–D3 in `docs/functional-spec.md`.
+
+**What runs**
+
+| Container | Image | Job |
+|---|---|---|
+| `caddy` | caddy:2 | HTTPS (certificates renewed by itself), gzip/zstd, long cache on hashed assets, `www` → bare domain |
+| `web` | `ghcr.io/…/lexbrief` | Reader site, admin and APIs. Runs no job queues |
+| `worker` | same image, `APP_ROLE=worker` | Daily fetch, audio and drafting queues |
+| `migrate` | `…/lexbrief-migrate` | `payload migrate`, once per deploy, before the new version starts |
+| `backup` | `deploy/backup` | Nightly `pg_dump` to a separate S3-compatible bucket |
+| `postgres` | pgvector:pg17 | Only with `--profile selfhosted-db`, when there is no managed database |
+
+**Set up a server once**
+
+1. A Linux VPS with Docker. Copy `deploy/.env.production.example` to `/opt/lexbrief/.env`, fill it in, `chmod 600` it. Generate secrets with `openssl rand -base64 48`.
+2. Point the domain at the server (through Cloudflare, SSL mode "Full (strict)").
+3. In GitHub, add the environment `production` with secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `GHCR_READ_TOKEN` and the variable `DOMAIN`.
+
+**Release**: push a tag (`git tag v1.0.0 && git push lexbrief v1.0.0`). `.github/workflows/deploy.yml` builds both images, pushes them to GHCR, copies `deploy/` to the server and runs `deploy.sh`: pull, migrate, start, health-check through Caddy. If the new version isn't healthy in two minutes, it goes back to the previous one. "Run workflow" redeploys any tag, to production or staging.
+
+**Restore a backup**: download the `.dump` from the backup bucket, then `pg_restore --clean --if-exists --no-owner -d "$DATABASE_URL" lexbrief-<time>.dump`. Try it on staging once a month.
+
+**A short demo on a subdomain (Hostinger VPS)**
+
+For a month-long demo, `deploy/demo/` runs everything on one small VPS: Caddy for HTTPS, the app built on the server from this repository, and Postgres beside it. Search engines are kept out (`APP_ENV=demo`). It has no off-site backups and no separate worker, so it isn't the production setup.
+
+It needs a Hostinger **VPS** (KVM 2 or bigger, Ubuntu with Docker). Hostinger's shared, Business and Cloud web hosting can't run Postgres or Docker.
+
+1. **Subdomain**: in hPanel → Domains → the domain → DNS, add an `A` record: name `lexbrief`, value = the VPS's IP address. The main website isn't affected.
+2. **Your cases**: on your computer, `npm run db:export`. This writes `lexbrief.dump` (cases, briefs, judges, staff and reader accounts; no login sessions). Copy it to the server: `scp lexbrief.dump root@<vps-ip>:~/`
+3. **On the server** (SSH in as root):
+   ```sh
+   git clone https://github.com/shubhammsharma137-jpg/Lexbrief.git && cd Lexbrief/deploy/demo
+   cp .env.example .env && nano .env      # set DOMAIN and NEXT_PUBLIC_SERVER_URL to the subdomain
+   ./setup.sh ~/lexbrief.dump              # secrets are generated; first build takes 5-10 minutes
+   ```
+   It prints `live at https://lexbrief.<your-domain>` when the site answers. Staff sign in at `/admin` with the same accounts as on your computer.
+4. **Update**: `git pull && ./setup.sh` (without the dump, so the server's data stays).
+5. **End the demo**: `docker compose down -v` deletes the containers and the data, then remove the DNS record.
+
+If the site doesn't answer: check that the DNS record has spread (`nslookup lexbrief.<your-domain>`), that the VPS firewall allows ports 80 and 443, and `docker compose logs web caddy`.
+
+**Safety built into the app**
+
+- **Settings check**: with `APP_ENV=production` the server refuses to start if a secret is missing, short or a placeholder, or the site URL isn't `https://` (`src/lib/env.ts`). Missing email, Sentry or bucket settings are warnings.
+- **Headers**: HSTS, `nosniff`, `X-Frame-Options: DENY`, a referrer policy, a permissions policy, and a Content-Security-Policy on reader pages (`next.config.ts`; production builds only).
+- **Rate limits** per address on error reports, data export, events, paragraph and browse APIs and search (`src/proxy.ts`, `src/lib/rate-limit.ts`), on top of Better Auth's own limits. Cloudflare's rules are the first line.
+- **Errors**: every server error is one JSON log line; with `SENTRY_DSN` it also goes to Sentry, with no SDK in the bundle (`src/lib/monitoring.ts`, `src/instrumentation.ts`).
+- **Search engines**: `/sitemap.xml` lists published pages only; `/robots.txt` closes the admin, APIs and account pages, and closes the whole site on anything that isn't `APP_ENV=production`. Each case has a share card image, Open Graph tags and schema.org structured data.

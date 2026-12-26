@@ -8,6 +8,7 @@ import { ConsentPrompt } from './components/ConsentPrompt'
 import { HeaderSearch } from './components/HeaderSearch'
 import { SessionStart } from './components/SessionStart'
 import { Hind, Noto_Sans } from 'next/font/google'
+import { siteUrl } from '@/lib/site'
 
 import './styles.css'
 
@@ -26,10 +27,17 @@ const read = Noto_Sans({
   variable: '--font-read',
 })
 
+const description = 'Supreme Court of India judgments with two-minute audio briefs, verified structured briefs and the full text.'
+
 export const metadata = {
+  metadataBase: new URL(siteUrl()),
   title: { default: 'LexBrief', template: '%s · LexBrief' },
-  description:
-    'Supreme Court of India judgments with two-minute audio briefs, verified structured briefs and the full text.',
+  description,
+  applicationName: 'LexBrief',
+  openGraph: { type: 'website', siteName: 'LexBrief', locale: 'en_IN', title: 'LexBrief', description },
+  twitter: { card: 'summary_large_image' },
+  // Staging and local servers are never indexed; production robots.txt opens the reader pages.
+  robots: process.env.APP_ENV === 'production' ? undefined : { index: false, follow: false },
 }
 
 export const viewport = { themeColor: '#140707' }

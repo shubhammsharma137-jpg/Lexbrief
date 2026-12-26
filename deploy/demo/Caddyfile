@@ -1,0 +1,7 @@
+# HTTPS for the demo subdomain; Caddy gets the certificate itself once DNS points here.
+{$DOMAIN} {
+	encode zstd gzip
+	@static path /_next/static/*
+	header @static Cache-Control "public, max-age=31536000, immutable"
+	reverse_proxy web:3000
+}
